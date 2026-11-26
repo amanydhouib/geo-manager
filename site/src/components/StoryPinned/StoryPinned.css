@@ -1,0 +1,122 @@
+/* Three screens tall; the inner layer sticks for the whole scroll. */
+.story-pinned {
+  position: relative;
+  height: 300svh;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.story-pinned__sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.story-pinned__title {
+  position: absolute;
+  top: calc(var(--nav-height) + var(--space-6));
+  left: 0;
+  right: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lavender);
+}
+
+/* The giant words slide left as the page scrolls. */
+.story-pinned__track {
+  display: flex;
+  gap: 0.35em;
+  width: max-content;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(96px, 18vw, 300px);
+  line-height: 1;
+  letter-spacing: var(--display-tracking);
+  white-space: nowrap;
+  transform: translateX(var(--shift, 0px));
+  will-change: transform;
+}
+
+.story-pinned__word {
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.4);
+  transition: color 300ms var(--ease), -webkit-text-stroke-color 300ms var(--ease);
+}
+
+.story-pinned__word--on {
+  color: var(--lavender);
+  -webkit-text-stroke-color: var(--lavender);
+}
+
+.story-pinned__card {
+  position: absolute;
+  right: max(24px, calc((100vw - 1240px) / 2));
+  bottom: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(340px, calc(100vw - 48px));
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 10px 10px 0 var(--lavender);
+}
+
+.story-pinned__rank {
+  font-family: var(--font-chunky);
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1;
+  animation: story-pinned-bump 500ms var(--ease-spring);
+}
+
+.story-pinned__step {
+  font-family: var(--font-display);
+  letter-spacing: var(--display-tracking);
+  font-weight: var(--display-weight);
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+.story-pinned__line {
+  color: var(--ink-soft);
+}
+
+.story-pinned__dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-pinned__dots li {
+  width: 28px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+
+.story-pinned__dots li.story-pinned__dot--on {
+  background: var(--lavender-deep);
+}
+
+@keyframes story-pinned-bump {
+  0% { transform: scale(0.5) rotate(-12deg); }
+  100% { transform: none; }
+}
+
+@media (max-width: 767px) {
+  .story-pinned__card {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

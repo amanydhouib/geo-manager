@@ -1,0 +1,68 @@
+.manager-cards {
+  padding: var(--space-20) 0;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.manager-cards__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-16);
+  align-items: center;
+}
+
+.manager-cards__eyebrow {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.manager-cards__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.4vw, 88px);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 0.95;
+}
+
+.manager-cards__text {
+  max-width: 34ch;
+  margin-top: var(--space-5);
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+.manager-cards__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.manager-cards__count {
+  color: var(--ink-soft);
+  font-family: var(--font-type);
+}
+
+.manager-cards__stack {
+  position: relative;
+  width: min(100%, 560px);
+  aspect-ratio: 5 / 3.4;
+  margin: var(--space-8) auto;
+}
+
+@media (max-width: 899px) {
+  .manager-cards__inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  .manager-cards__stack {
+    aspect-ratio: 4 / 4.2;
+    width: calc(100% - 40px);
+    margin-left: 0;
+  }
+}

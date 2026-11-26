@@ -1,0 +1,259 @@
+/* The poster insert: an off-white sheet of requirements, a chocolate side strip, lavender and
+   pink blocks, and a red pen line across everything. */
+.gazette-wanted {
+  margin: var(--space-16) auto 0;
+  padding: var(--space-6);
+  max-width: 900px;
+  background: var(--line);
+  transform: rotate(-0.6deg);
+  box-shadow: 0 18px 40px rgba(31, 26, 23, 0.18);
+}
+
+.gazette-wanted__sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 22%;
+  grid-template-rows: auto minmax(320px, 1fr);
+  aspect-ratio: 4 / 5;
+}
+
+.gazette-wanted__top {
+  position: relative;
+  grid-column: 1 / 3;
+  padding: var(--space-6) var(--space-6) var(--space-8);
+  background: var(--paper);
+  color: var(--newsprint-ink);
+}
+
+.gazette-wanted__heading {
+  font-family: var(--font-print);
+  font-size: var(--text-xl);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gazette-wanted__label {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  color: var(--good);
+  font-family: var(--font-type);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.gazette-wanted__square {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: var(--space-10) 0 var(--space-6);
+  background: var(--pink);
+}
+
+.gazette-wanted__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-print);
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.5;
+}
+
+.gazette-wanted__list li {
+  display: inline;
+}
+
+.gazette-wanted__list li + li::before {
+  content: ' ';
+}
+
+.gazette-wanted__list sup {
+  font-size: 0.55em;
+}
+
+.gazette-wanted__side {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  overflow: hidden;
+  background: var(--chocolate);
+}
+
+.gazette-wanted__side::before,
+.gazette-wanted__side::after {
+  content: '';
+  position: absolute;
+  border: 14px solid var(--pink-soft);
+}
+
+.gazette-wanted__side::before {
+  top: -10%;
+  left: 30%;
+  width: 70%;
+  height: 70%;
+  border-top: 0;
+  border-radius: 0 0 999px 999px;
+}
+
+.gazette-wanted__side::after {
+  bottom: -20%;
+  left: -20%;
+  width: 60%;
+  height: 50%;
+  border-radius: 999px;
+}
+
+.gazette-wanted__left,
+.gazette-wanted__right {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gazette-wanted__left {
+  background: var(--lavender);
+}
+
+.gazette-wanted__right {
+  grid-column: 2 / 4;
+  background: var(--pink);
+}
+
+.gazette-wanted__blob {
+  position: absolute;
+  width: 62%;
+  height: 46%;
+  border-radius: 28% 34% 30% 38%;
+  background: var(--pink);
+}
+
+.gazette-wanted__chair {
+  position: relative;
+  width: 70%;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 10px 12px rgba(31, 26, 23, 0.25));
+}
+
+.gazette-wanted__shape {
+  position: absolute;
+  inset: 8% -10% 14% 18%;
+  background: var(--butter);
+  clip-path: polygon(30% 0, 100% 0, 100% 18%, 52% 30%, 100% 44%, 100% 100%, 64% 100%, 40% 60%, 0 70%, 12% 40%);
+}
+
+.gazette-wanted__spot {
+  position: relative;
+  padding: var(--space-1) var(--space-2);
+  background: var(--good);
+  color: var(--white);
+  font-family: var(--font-type);
+  font-size: var(--text-sm);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Sits where the pen line ends (718, 850 in the pen's 1000 x 1000 box). */
+.gazette-wanted__spot {
+  position: absolute;
+  left: 71.8%;
+  top: 85%;
+  transform: translate(-50%, -10%);
+  z-index: 1;
+}
+
+.gazette-wanted__foot {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-3);
+  color: var(--newsprint-ink);
+  font-family: var(--font-print);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gazette-wanted__foot--readers {
+  display: flex;
+  gap: var(--space-12);
+  left: auto;
+  right: var(--space-4);
+}
+
+/* The red pen line draws itself once the poster is on screen. */
+.gazette-wanted__pen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gazette-wanted__pen path {
+  fill: none;
+  stroke: var(--tomato);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.gazette-wanted--drawn .gazette-wanted__pen path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.4s var(--ease);
+}
+
+@media (max-width: 699px) {
+  .gazette-wanted {
+    padding: var(--space-3);
+    transform: none;
+  }
+
+  .gazette-wanted__sheet {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 220px;
+    aspect-ratio: auto;
+  }
+
+  .gazette-wanted__side {
+    display: none;
+  }
+
+  .gazette-wanted__top {
+    grid-column: 1 / -1;
+  }
+
+  .gazette-wanted__right {
+    grid-column: 2;
+  }
+
+  .gazette-wanted__label {
+    position: static;
+    margin-top: var(--space-2);
+    text-align: left;
+  }
+
+  .gazette-wanted__pen {
+    display: none;
+  }
+
+  .gazette-wanted__spot {
+    left: 75%;
+    top: auto;
+    bottom: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gazette-wanted__pen path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}

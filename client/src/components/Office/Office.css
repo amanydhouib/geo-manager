@@ -1,0 +1,49 @@
+.office {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--hud-ink-solid);
+}
+
+/* Cinematic bars slide in while the camera flies. */
+.office__letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: var(--z-banner);
+  height: 9vh;
+  background: var(--letterbox);
+  pointer-events: none;
+  transition: transform 450ms var(--ease);
+}
+
+.office__letterbox--top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.office__letterbox--bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.office--flying .office__letterbox {
+  transform: none;
+}
+
+/* With a panel open, the station bar steps aside to the left half. */
+.office--panel .station-bar {
+  left: calc((100% - var(--panel-width) - var(--space-4)) / 2);
+}
+
+.office__error {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+}
+
+@media (max-width: 1023px) {
+  .office--panel .station-bar {
+    display: none;
+  }
+}

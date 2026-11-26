@@ -1,0 +1,12 @@
+.competitors-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.competitors-page__note {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent-bright);
+  background: var(--color-accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}

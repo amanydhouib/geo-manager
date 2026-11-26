@@ -1,0 +1,286 @@
+# AGENTS.md — GEO Manager
+
+Rules and context for every AI agent (Claude Code, Cursor, Copilot, Codex…) working in this repo.
+Read this file fully before writing code. If a rule here conflicts with your defaults, **this file wins**.
+
+> Working name: **GEO Manager**. Rename freely; nothing in the code should hard-code the name outside `client/src/data/data.js` (`app.name`).
+
+---
+
+## 1. Product context
+
+### What we are building
+A web app that acts as a business's **personal AI-visibility manager** for Generative Engine Optimization (GEO).
+AI assistants (ChatGPT, Gemini, Perplexity, Claude, Google AI Overviews, Copilot) increasingly answer
+"what's the best X for Y?" instead of search engines. Our app tells a business:
+
+1. **Where it stands**: how often and how well AI engines mention or recommend it.
+2. **How it compares**: against named competitors and the market average.
+3. **Why**: sentiment, the sources the AI cites, content gaps, missing entity data.
+4. **What to do next**: a prioritized action plan, like a manager assigning work.
+5. **Whether it's working**: progress tracking that ties actions to visibility changes.
+
+### The core positioning: a manager, not a dashboard
+Competitors (Profound, Peec AI, Otterly, AthenaHQ, Semrush/Ahrefs AI features) mostly show numbers.
+**We tell the user what to do, in priority order, and follow up.** Every screen must answer
+"so what should I do?". Concretely:
+
+- The home screen is a **briefing** ("This week: you lost 2 mentions on Perplexity to Competitor X. Do these 3 things."), not a wall of charts.
+- Every metric links to the **action** that improves it.
+- Actions have an owner, a status (`todo`, `in_progress`, `done`), an impact estimate, an effort estimate and a due date.
+- After an action is marked done, the app **tracks its effect** on the metric it targeted.
+- Tone of all copy: a calm, direct senior manager. Short sentences. No hype, no emoji in the UI.
+
+### Domain glossary (use these exact names in code and UI)
+| Term | Meaning |
+|---|---|
+| **Brand** | The user's business being tracked. |
+| **Competitor** | Another business the brand is compared against. |
+| **Engine** | An AI assistant we query (`chatgpt`, `gemini`, `perplexity`, `claude`, `ai_overviews`, `copilot`). |
+| **Prompt** | A realistic question a customer would ask an engine ("best CRM for small agencies"). |
+| **Run** | One execution of a prompt on one engine at one time. Answers vary, so each prompt is run several times. |
+| **Mention** | The brand's name appears in an answer. |
+| **Recommendation** | The brand is suggested as an answer, not just mentioned. Rank position matters. |
+| **Visibility score** | 0–100. Share of runs where the brand is mentioned, weighted by position and sentiment. |
+| **Share of voice** | Brand mentions ÷ all tracked-brand mentions for the same prompts. |
+| **Sentiment** | `positive`, `neutral` or `negative` description of the brand in an answer. |
+| **Source / Citation** | A URL an engine cites or relies on (Reddit, G2, Wikipedia, a blog). |
+| **Action** | A task from the manager: what to do, why, expected impact, effort, status. |
+| **Briefing** | The periodic manager summary (weekly by default). |
+
+### Main modules (pages)
+1. **Briefing** (home): headline summary, score change, top 3 actions, alerts.
+2. **Visibility**: score over time, per engine, per prompt, mention vs recommendation rate.
+3. **Competitors**: share of voice, head-to-head per prompt, who wins where.
+4. **Prompts**: tracked prompts, add/remove, per-prompt results across engines.
+5. **Sources**: which sites the engines cite; where the brand is missing.
+6. **Action Plan**: the manager's prioritized task list (kanban or list).
+7. **Progress**: actions completed vs. visibility trend, before/after per action.
+8. **Settings**: brand profile, competitors, engines, briefing frequency.
+
+---
+
+## 2. Tech stack (fixed, do not swap without asking)
+
+| Layer | Choice |
+|---|---|
+| Frontend | **React** (Vite), **JavaScript** (`.jsx` / `.js`, no TypeScript) |
+| Styling | Plain CSS, **one `.css` file per component**, global design tokens in `client/src/styles/tokens.css` |
+| Charts | Recharts (component-based, no hooks needed on our side) |
+| 3D | **three.js**, used directly (no React wrapper: its hooks break §3.1). Scene code lives in `client/src/lib/office*.js` |
+| Backend | **Node.js + Express** (REST, JSON) |
+| Database | **PostgreSQL** with **Prisma** ORM |
+| Mock data | **`client/src/data/data.js`**: the single source of front-end data until the API is wired |
+
+Do not add state libraries (Redux, Zustand, Jotai), data libraries (React Query, SWR), CSS frameworks or UI kits unless the user asks.
+
+---
+
+## 3. React rules (strict)
+
+### 3.1 Hooks: only `useState` and `useEffect`
+- The **only** hooks allowed anywhere in the client are `useState` and `useEffect`.
+- **Forbidden**: `useContext`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useLayoutEffect`, `useId`, `useTransition`, custom hooks (`useSomething`), and **third-party hooks** (e.g. `useNavigate`, `useParams`, `useQuery`).
+- Consequences we accept:
+  - **Navigation** is the camera: `Office.jsx` keeps `focusedId` (which station the camera is at) in `useState` and passes it down as props. No react-router. The three.js scene is created in a `useEffect`; its host element arrives through a callback ref that is a `useState` setter (no `useRef`).
+  - **Shared state** lives in the nearest common parent and is passed via **props**.
+  - **Derived values** are computed inline during render (no memoization).
+  - **Data loading** always follows the pattern in §3.4.
+
+### 3.2 One component per file
+- **Every component gets its own file**: `ComponentName.jsx` plus its own `ComponentName.css` next to it.
+- Never define two components in one file, not even small helpers. A helper that renders JSX becomes its own component file.
+- File name = component name = default export, in PascalCase.
+- Function components only, declared as `function Name(props) {}` with `export default Name;` at the bottom.
+- Keep a component under ~150 lines. If it grows, split it.
+
+### 3.3 Mock data: `data.js`
+- All front-end data comes from **`client/src/data/data.js`** until the backend is connected.
+- Components **never** hard-code business data (names, numbers, lists). UI labels are fine.
+- Components don't import `data.js` directly. They go through `client/src/services/api.js`, which returns
+  data from `data.js` today (wrapped in a Promise with a small delay) and will call Express later.
+  The function names and shapes in `api.js` must match the future REST endpoints (§4), so switching to
+  the real API only changes `api.js`.
+- **Current demo brand: SMU (South Mediterranean University, smu.tn).** Facts and `siteFindings` were checked on the live site (marked `source: 'verified'` / `evidence: 'verified'` with a date). Visibility metrics are illustrative demo values until engine tracking runs; never present them as real.
+- When a new component needs data that doesn't exist yet, **add it to `data.js` first** (realistic values, the same shape the API will return), then expose it in `api.js`.
+
+### 3.4 Data-loading pattern (use this exact shape)
+```jsx
+import { useState, useEffect } from 'react';
+import { getVisibility } from '../../services/api';
+import './VisibilityPage.css';
+
+function VisibilityPage(props) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getVisibility(props.brandId)
+      .then((res) => { if (active) setData(res); })
+      .catch((err) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [props.brandId]);
+
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState message={error} />;
+  // render data
+}
+
+export default VisibilityPage;
+```
+Every page handles **loading, error and empty** states with the shared `LoadingState`, `ErrorState`, `EmptyState` components.
+
+### 3.5 Other conventions
+- Props: destructuring in the signature is fine (`function KpiCard({ label, value, delta })`).
+- Lists always have a stable `key` taken from data `id`, never the array index.
+- No inline style objects except for dynamic values (e.g. a bar width).
+- CSS class names: `component-name__element--modifier` (BEM-ish), prefixed by the component name to avoid collisions.
+- Accessibility: semantic HTML (`button` for actions, `nav`, `main`, headings in order), visible focus states, `alt` on images, labels on inputs.
+
+---
+
+## 4. Backend rules (Express)
+
+- REST under `/api`, JSON only. Resources follow the glossary:
+  `GET /api/brands/:id/briefing`, `/visibility`, `/competitors`, `/prompts`, `/sources`, `/actions`, `/progress`;
+  `POST/PATCH/DELETE` on `/prompts`, `/competitors`, `/actions/:actionId`.
+- Layering: `routes/` (URLs only) → `controllers/` (request/response) → `services/` (business logic, engine querying, scoring) → Prisma.
+- Validate every request body. Return errors as `{ "error": { "code": "...", "message": "..." } }` with the right HTTP status.
+- Secrets (engine API keys, DB URL) only in `.env`, never committed. Keep `.env.example` up to date.
+- Engine querying is **asynchronous** (a queue or scheduled job), never inside a user request.
+  **One exception: the live phone booth.** `POST /api/brands/:id/runs` asks an engine *because the user pressed Call*, and streams the answer back as Server-Sent Events (`start` -> `delta`* -> `done` | `error`). It is rate-limited (8 calls/min per IP, `middleware/rateLimit.js`), fails fast with a JSON 503 when no API key is set, and saves every call as a `Run`. The system prompt never names the brand: we measure what the engine says on its own.
+- Engines (`services/engineService.js`, listed by `GET /api/engines` with availability):
+  - `local` (free, default without a key): a model on this computer through Ollama's HTTP API (`OLLAMA_MODEL`, default `qwen3.5:4b`), warmed up at server start and kept loaded 30 min. Small local models invent facts, so the UI says its results are not what students actually see. Use it for development and demos, never as a real visibility claim.
+  - `claude` (paid, optional): Claude through the official `@anthropic-ai/sdk` (model from `ENGINE_MODEL`, default `claude-opus-5-5`, low effort, server-side refusal fallback on). Off until `ANTHROPIC_API_KEY` is set.
+  - The booth's engine picker shows only what is available; `DEFAULT_ENGINE` overrides the choice. Mention detection (`services/mentionService.js`) matches tracked brand aliases whole-word (short all-caps acronyms case-sensitively), records order of first mention, and marks a brand *recommended* when it is named in a list item or in bold. The client mirror for live highlighting is `client/src/lib/mentions.js`.
+- Storage: Prisma 6 + PostgreSQL when `DATABASE_URL` is set (`prisma/schema.prisma`, model `Run`); otherwise runs are kept in memory so a fresh checkout still works. Pin Prisma 6 until 8.x leaves release candidate.
+- Scores are **probabilistic**: store every run, compute aggregates from runs, and show sample size when it matters.
+
+---
+
+## 5. Folder structure
+
+```
+geo-manager/
+├── AGENTS.md
+├── CLAUDE.md                     # points to this file
+├── .claude/skills/design-taste-frontend/   # UI taste skill (see §6)
+├── client/                       # React + Vite
+│   └── src/
+│       ├── main.jsx
+│       ├── App.jsx               # session + theme; renders Office (3D) or MobileOffice (phones)
+│       ├── lib/officeLayout.js   # stations: label, title, hotspot point, camera view
+│       ├── lib/officeBuild.js    # the room and furniture, built from shapes
+│       ├── lib/officeFurniture.js # mid-century pieces: cantilever chairs, lounge chair, leather sofa, mushroom/arc lamps, flip clock, wire rack, acrylic shelf, chrome cube, ceiling fan, wavy rug, gallery wall
+│       ├── lib/officeBoards.js   # live data drawn onto boards (memo, whiteboard, TV, calendar, posters)
+│       ├── lib/officeScene.js    # renderer, lights, camera flights, drag-to-look, hotspot tracking
+│       ├── lib/officePalettes.js # room colours + lights per palette (UI half in tokens.css)
+│       ├── lib/mission.js        # current objective + task-complete payoff text
+│       ├── data/data.js          # ALL mock data
+│       ├── services/api.js       # reads data.js now, fetches Express later
+│       ├── styles/tokens.css     # colours, type, spacing, radius, shadows
+│       ├── styles/global.css
+│       ├── components/           # reusable UI, one folder per component
+│       │   └── KpiCard/KpiCard.jsx + KpiCard.css
+│       └── pages/                # one folder per page/module
+│           └── BriefingPage/BriefingPage.jsx + BriefingPage.css
+├── site/                         # Public marketing website (React + Vite, port 5174), see §6.3
+│   ├── public/stickers/          # cut-outs from the client's licensed reference boards (see §6.3)
+│   ├── scripts/dev-all.mjs       # `npm run dev` also starts the office (5173) and API (4000) so "Try the office" works
+│   └── src/
+│       ├── data/data.js          # all site copy, the cast, the Gazette and its puzzles
+│       ├── services/api.js       # getSite / getHome / getAbout (mock today)
+│       ├── lib/cast.js           # the 3D toy cast, built from shapes
+│       ├── lib/castStage.js      # matter.js physics (cast toys, reused later on the desk)
+│       ├── lib/deskBuild.js      # the manager's desk: walnut top, lamp, phone, mug, note, Gazette, Maestro
+│       ├── lib/deskBook.js       # the process book: cover + bendable leaves turning around the spine
+│       ├── lib/deskPages.js      # canvas textures: cover, step pages, evidence pages, sticky note, wood
+│       ├── lib/deskDoodles.js    # hand-drawn marks for the book: wobbly pen, crayon, tape, doodles (seeded)
+│       ├── lib/footerCast.js     # the five agents standing in the footer (3D, bob, watch the pointer, hop)
+│       ├── lib/paperCast.js      # the cast as cut-paper figures (canvas 2D): book pages, folder stickers
+│       ├── lib/deskExtras.js     # flip clock (MON 08:00) and framed prints on the desk wall
+│       ├── lib/deskScene.js      # renderer, lamp-on intro, scroll-driven camera path and page turns
+│       ├── lib/letterRain.js     # physical letter tiles when a puzzle is solved
+│       ├── components/  pages/   # HomePage, AboutPage (The GEO Gazette)
+└── server/                       # Express
+    ├── src/
+    │   ├── index.js
+    │   ├── routes/runs.js
+    │   ├── controllers/runsController.js   # validation + SSE stream
+    │   ├── services/engineService.js       # Claude call (streaming)
+    │   ├── services/mentionService.js      # who was named, in what order
+    │   ├── services/brandService.js        # tracked brands + aliases
+    │   ├── services/runStore.js            # Prisma or in-memory
+    │   └── middleware/errors.js  rateLimit.js
+    ├── prisma/schema.prisma
+    └── .env.example
+```
+
+---
+
+## 6. UI and design taste
+
+### 6.1 The skill
+A design skill is installed at `.claude/skills/design-taste-frontend/` (from
+[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT). It is built for **marketing
+websites**. Use it for the public **landing page** and marketing pages. For the **app dashboard**,
+follow §6.2, which takes the same principles and applies them to a product UI.
+
+### 6.2 Dashboard design rules
+- **One system.** All colours, font sizes, spacing, radii and shadows come from `tokens.css`. No ad-hoc hex values in component CSS.
+- **An explorable office.** The app is a 3D office built in code (`lib/officeBuild.js`: boxes, cylinders, canvas textures, no model files). Each object is a **station** = one module: table → Briefing, whiteboard → Action plan, TV → Visibility, pegboard → Sources, calendar → Progress, phone booth → Prompts, lounge → Competitors. Stations are defined once in `lib/officeLayout.js`. Clicking a hotspot or a pill in the bottom `StationBar` flies the camera to the object; a title card flashes; the module's panel slides in on the right while the object stays in view (the camera view is offset). "Back to the room" or Escape returns.
+- **Mid-century furnishing (client's licensed boards, Nov 2026).** The office is furnished after the client's mood boards: chrome cantilever chairs round the table, lacquered dome pendants, a black tufted leather sofa with plaid cushions on a wavy checker rug, a walnut lounge chair and ottoman, an arc lamp, mushroom lamps, a flip clock at MON 08:00, a wire magazine rack by the pegboard, a smoked acrylic shelf, a chrome cube table, a slowly turning matte-black ceiling fan (`spinners`, still under reduced motion) and a gallery wall with the licensed Bauhaus poster (`public/decor/`). Design classics keep their own materials in every palette; only `mushroom` (lamp lacquer) and `rug` come from the palette. Meshes may carry per-face material arrays, so dispose code must handle arrays.
+- **Live data on the objects.** The memo, whiteboard notes, TV chart, calendar due dates and lounge posters are drawn from real data (`lib/officeBoards.js`) and redrawn when tasks change. Draw only after `document.fonts.ready`.
+- **The phone booth is live.** Its panel (`PromptsPage`) calls a real engine through Express: `BoothDialer` -> `LiveAnswer` (streams in, brand in amber, competitors underlined) -> `RunVerdict`, plus `RunHistory`. The screen inside the 3D booth mirrors the call (`drawBoothScreen`, redrawn at most every 150 ms) and stamps the verdict; a `MissionBanner` announces "Mentioned #2", "First pick" or "Not mentioned".
+- **Mission layer.** The manager's voice, staged like a mission: the splash says "This week's mission" with the briefing headline; an always-on `MissionObjective` says what to do next (read the memo, then start or finish the next task); the objective's hotspot is a waypoint with a live distance; letterbox bars slide in during camera flights; `MissionTitleCard` flashes on arrival; `MissionBanner` shows "Task complete" with the expected impact. The rule for the objective lives in `lib/mission.js`.
+- **Inspired by, never copied.** The explorable-office idea and the mission framing are genres, not products. Never use another studio's or game's logos, fonts (e.g. no Pricedown-style lettering), screens ("Mission Passed"), characters, room layout or colour scheme.
+- **Palettes (themes).** The office ships four palettes, switched from the top bar and remembered in `localStorage`: **Sidi Bou Said** (default: white-washed walls, cobalt doors and frames, terracotta floor), **Night shift** (navy room at night, warm lamps, cyan screens; panels are dark in both modes), **Nordic studio** (white brick, ash wood, black steel, forest green) and **Warm loft** (the original). Each palette has two halves that must stay in step: room materials, sky, pegboard and lights in `lib/officePalettes.js` (three.js cannot read CSS variables), and UI colours in `tokens.css` under `[data-palette="<id>"]` (plus `[data-palette="<id>"][data-theme="dark"]`). Changing palette rebuilds the scene and puts the camera back where the user was. Text on the accent uses `--on-accent-bright`; accent text on the dark HUD uses `--hud-accent` (a lighter shade when the accent is dark). Type: Inter for UI, Anton for title cards and station titles, Caveat only for handwriting drawn on boards.
+- **Calm inside the panels.** Panel content stays calm and readable: memo on paper, the one next action as a card with a pulsing primary button, tables, lists, short insight titles. One primary action per panel.
+- **Panels respond to their width, not the viewport.** `.station-panel__body` is a size container; page and component CSS uses `@container (max-width: …)`. Only the shell (office, HUD, top bar, station bar, panel frame) uses `@media`.
+- **No violet or lavender** in the brand palette or module tiles.
+- **No AI-slop tells:** no gradient blobs, emoji icons, sparkle icons, or "Unlock the power of…" copy.
+- **Type scale:** 12/14/16/20/24/32, plus 64px (`--text-display`) for title cards only. Use tabular numerals for metrics.
+- **Spacing:** 4px grid. Generous whitespace. Equal left and right edges.
+- **Hierarchy:** one primary action per screen. The manager's "next action" is always the most prominent element on the Briefing.
+- **Data viz:** every chart has a title that states the insight ("Perplexity mentions fell 18% this week"), not just "Mentions". Limit to 1–2 accent series and grey for the rest. Label units.
+- **Micro-interactions:** subtle hover (cards lift 1–2px, buttons darken), 150–200ms transitions, respect `prefers-reduced-motion`. No scroll-jacking or fade-in on every element.
+- **Real-looking content:** realistic mock brands, prompts and numbers in `data.js`. No "Lorem ipsum" or "Company A".
+- **Responsive:** under 768px there is no 3D scene: `MobileOffice` shows the same stations as a grid of room cards with the same mission layer, and panels open full-screen. Usable down to 390px. Respect `prefers-reduced-motion`: camera moves become instant, title cards are skipped.
+- **Dark mode** through tokens (`[data-theme="dark"]`), designed together with light mode, not added afterwards.
+
+### 6.3 Public website (`site/`)
+The marketing site follows the same React rules (§3: only `useState`/`useEffect`, one component per file, content in `site/src/data/data.js` through `services/api.js`, loading/error/empty states) and the same product story (§1). Its look is its own:
+- **Style reference:** ribbit.dk (palette, giant condensed serif, glossy toy characters) and banorama.banenor.no (illustrated cast, extruded lettering, playful learning). Inspired by, never copied: no reference logos, characters, copy or layouts.
+- **Palette exception (client's request, Nov 2026):** the site uses lavender `#A88BFA` with off-white `#FAFAFA`, charcoal `#2F2F2F` and chocolate `#502B1A`. This overrides the "no violet or lavender" rule **for `site/` only**; the app keeps its own palettes. Never cream/beige grounds or orange accents.
+- **Type (client's request, Nov 2026):** Apple's SF Pro through the system stack (`'SF Pro Display', -apple-system, BlinkMacSystemFont`) on Apple devices, **Inter** (Google Fonts) everywhere else; SF Pro itself is never self-hosted (Apple's licence forbids it). One family for body, headlines (`--display-weight` 600, `--display-tracking` -0.035em) and the wordmark; the canvas pages in `deskPages.js` use the same stack. Caveat only for handwriting on desk objects; Limelight + Old Standard TT only in the Gazette.
+- **Home = The Manager's Desk:** a night office desk in three.js (`lib/desk*.js`, no model files). A lamp flickers on (replaces any preloader), the hero card fades in beside the desk, then one sticky canvas inside a tall scroll track (`DeskStory`) carries the camera to the leather process book, opens it and turns its five pages (ask, read, brief, act, track; content in `data.js` `desk`). Scroll progress comes from GSAP ScrollTrigger (`scrub`), the only use of GSAP; the timeline fractions live in `STORY` in `deskScene.js`. Overlays fade with the CSS variable `--p`. The book is the manager's own notebook, drawn naively by hand (Caveat, wobbly pen lines, crayon, washi tape, a coffee ring, one doodle and one personal aside per page from `data.js`); only the taped engine answer and memo are typed. Phones dive onto the right-hand (evidence) page with a glass caption. Loading states are full-screen (dark on home) and `main.jsx` forces the top on load, so the footer never shows first. Desk colours: `--desk-*` tokens; 3D colours in `deskBuild.js`. Planned next: phone station with live AI chat, calendar with draggable notes, newspaper to the Gazette, a door to the app.
+- **The cast:** Maestro (manager), Pip, Zuzu, Orbit (engines) and Bea (the brand), built in `lib/cast.js` as glossy vinyl toys. In the hero they fall with real physics (matter.js), land on the headline's words (`data-obstacle`; `"wide"` = desktop only), can be grabbed, thrown and clicked to jump; double-click flips gravity. Eyes follow the pointer. The same five stand in the footer (`FooterCast`, silhouettes only as a no-WebGL fallback).
+- **About = The GEO Gazette:** a 1920s newspaper (masthead, columns, drop cap, engraved staff portraits of the cast, classifieds) with a playable word search and 6x6 sudoku; solving one drops physical letter tiles.
+- **Motion:** lamp intro once, one pinned scroll story (`DeskStory`), hover lifts and button presses; anything looping past 5 s has a pause button; `prefers-reduced-motion` places the cast without falling and skips the rain.
+- **Reference boards (client holds the rights, Nov 2026):** the client licensed items from their mood boards (mid-century furniture and object collages, Kinder-Kultur-style cut-paper posters, dröm-style outlined objects, the #30ua folders, the "Paul on…" cards, the "Requirement" poster, the rugs poster). Their furniture/object photos are used as cut-outs in `public/stickers/` (cut with a flood-fill script; transparent PNG). Layouts and techniques from the boards may be reused freely. Our own cast stays our own: the agents are drawn in that cut-paper style in `lib/paperCast.js` rather than copying the boards' characters.
+- **Home sections after the book:** `ModuleFolders` (seven coloured folders on a dotted sheet, a sticker and a paper agent pop out on hover; each links to `appUrl/?station=<id>`, which the office reads in `requestedStation()` to open that room), `ChatDemo`, `ManagerCards` ("Maestro on…" typed index cards, one word circled in red pen; drag the top card away or press Next), `OfficeTeaser`, `ClosingCall`. Typewriter text uses `--font-type` (the system monospace stack), only on those cards and poster labels.
+- **Gazette insert:** `GazetteWanted`, a poster pasted at the end of the paper: numbered requirements in Old Standard TT, chocolate/lavender/pink/butter blocks, a cut-out chair, and a red pen line that draws itself (stroke-dashoffset) down to a green "Your spot" tag when scrolled into view.
+- **Contacts** use `.example` addresses until the real domain exists.
+
+---
+
+## 7. Workflow for agents
+
+1. Read this file and the relevant existing components before writing code.
+2. For a new feature: **data shape in `data.js` → function in `api.js` → components (one file each) → page**.
+3. Reuse existing components before creating new ones. Check `components/` first.
+4. After building UI, run the app and check it visually at 1440px and 390px.
+5. Don't install new dependencies without saying why.
+6. Keep commits small and descriptive. Never commit `.env`.
+7. If a request conflicts with these rules (e.g. it needs `useContext`), **say so and propose a compliant alternative** before deviating.
+
+## 8. Definition of done (per component)
+- [ ] Own `.jsx` + `.css` file, PascalCase, default export
+- [ ] Only `useState` / `useEffect`
+- [ ] Data from `data.js` via `api.js`, nothing hard-coded
+- [ ] Loading, error and empty states handled (pages)
+- [ ] Uses tokens only; looks right in light and dark at 1440px and 390px
+- [ ] Copy follows the "calm senior manager" tone

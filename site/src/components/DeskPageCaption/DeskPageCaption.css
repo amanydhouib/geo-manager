@@ -1,0 +1,95 @@
+/* Bottom-left caption while the book is open: count, step title, one sentence, five dots. */
+.desk-caption {
+  position: absolute;
+  left: max(16px, calc((100vw - var(--wrap)) / 2));
+  bottom: var(--space-12);
+  width: min(300px, 24vw);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  pointer-events: none;
+}
+
+.desk-caption--on {
+  opacity: 1;
+  transform: none;
+}
+
+.desk-caption__inner {
+  animation: desk-caption-in 450ms var(--ease) both;
+}
+
+.desk-caption__count {
+  color: var(--lavender);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.desk-caption__title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  letter-spacing: var(--display-tracking);
+  font-weight: var(--display-weight);
+  font-size: clamp(40px, 4vw, 64px);
+  line-height: 1;
+}
+
+.desk-caption__text {
+  margin-top: var(--space-3);
+  color: var(--desk-text-soft);
+  font-size: var(--text-md);
+}
+
+.desk-caption__dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-caption__dot {
+  width: 24px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--desk-rule);
+  transition: background var(--duration) var(--ease);
+}
+
+.desk-caption__dot--done {
+  background: var(--lavender);
+}
+
+@keyframes desk-caption-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 767px) {
+  .desk-caption {
+    right: 16px;
+    bottom: var(--space-6);
+    width: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--desk-glass);
+    backdrop-filter: blur(8px);
+  }
+
+  .desk-caption__title {
+    font-size: var(--text-2xl);
+  }
+
+  .desk-caption__text {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-caption,
+  .desk-caption__inner {
+    transition: none;
+    animation: none;
+  }
+}

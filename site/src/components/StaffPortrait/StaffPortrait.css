@@ -1,0 +1,32 @@
+.staff-portrait {
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+}
+
+.staff-portrait__frame {
+  fill: var(--lavender-soft);
+  stroke: var(--newsprint-rule);
+  stroke-width: 2;
+}
+
+.staff-portrait__body {
+  stroke: var(--newsprint-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.staff-portrait__hatch {
+  stroke: var(--newsprint-ink);
+  stroke-width: 1;
+}
+
+.staff-portrait__solid {
+  fill: var(--newsprint-ink);
+}
+
+.staff-portrait__eye {
+  fill: var(--white);
+  stroke: var(--newsprint-ink);
+  stroke-width: 2;
+}

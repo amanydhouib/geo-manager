@@ -1,0 +1,10 @@
+.placeholder-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.placeholder-page__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}

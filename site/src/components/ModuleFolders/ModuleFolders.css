@@ -1,0 +1,69 @@
+/* Off-white sheet with a faint dot grid, like a mood board. */
+.module-folders {
+  padding: var(--space-20) 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(47, 47, 47, 0.13) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+.module-folders__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-12);
+  align-items: end;
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-12);
+  border-bottom: 2px dotted var(--ink-faint);
+}
+
+.module-folders__eyebrow {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.module-folders__title {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6vw, 96px);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 0.95;
+}
+
+.module-folders__text {
+  max-width: 36ch;
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+.module-folders__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Four on the first row, three centred under them, like files spread on a desk. */
+.module-folders__item {
+  width: calc((100% - 3 * var(--space-8)) / 4);
+}
+
+@media (max-width: 1023px) {
+  .module-folders__head {
+    grid-template-columns: 1fr;
+  }
+
+  .module-folders__grid {
+    gap: var(--space-10) var(--space-5);
+  }
+
+  .module-folders__item {
+    width: calc((100% - var(--space-5)) / 2);
+  }
+}

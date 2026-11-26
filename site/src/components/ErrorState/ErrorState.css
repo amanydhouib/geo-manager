@@ -1,0 +1,16 @@
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 60vh;
+  justify-content: center;
+  text-align: center;
+}
+
+.error-state__title {
+  font-family: var(--font-display);
+  letter-spacing: var(--display-tracking);
+  font-weight: var(--display-weight);
+  font-size: var(--text-3xl);
+}

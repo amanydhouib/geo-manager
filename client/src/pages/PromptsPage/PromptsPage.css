@@ -1,0 +1,11 @@
+.prompts-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.prompts-page__note {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

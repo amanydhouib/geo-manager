@@ -1,0 +1,63 @@
+.mission-objective {
+  position: absolute;
+  left: var(--space-6);
+  bottom: 96px;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(560px, calc(100% - var(--space-12)));
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-left: 4px solid var(--hud-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--hud-ink);
+  color: var(--hud-text);
+  box-shadow: var(--hud-shadow);
+  animation: mission-objective-in 400ms var(--ease);
+}
+
+.mission-objective__tag {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+}
+
+.mission-objective__text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+.mission-objective__text strong {
+  color: var(--hud-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.mission-objective__go {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-bright);
+  color: var(--on-accent-bright);
+  font-weight: var(--weight-semibold);
+}
+
+@keyframes mission-objective-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 767px) {
+  .mission-objective {
+    position: static;
+    max-width: none;
+    margin: var(--space-4);
+    animation: none;
+  }
+}

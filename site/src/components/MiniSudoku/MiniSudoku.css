@@ -1,0 +1,101 @@
+.mini-sudoku {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mini-sudoku__title {
+  font-family: var(--font-deco);
+  font-size: var(--text-xl);
+  font-weight: 400;
+}
+
+.mini-sudoku__hint,
+.mini-sudoku__status {
+  font-family: var(--font-print);
+  font-style: italic;
+  text-align: center;
+}
+
+.mini-sudoku__grid {
+  display: grid;
+  grid-template-columns: repeat(6, clamp(38px, 4.4vw, 52px));
+  border: 3px solid var(--newsprint-rule);
+}
+
+.mini-sudoku__cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--lavender-deep);
+  font-family: var(--font-print);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.mini-sudoku__cell--box-r {
+  border-right: 3px solid var(--newsprint-rule);
+}
+
+.mini-sudoku__cell--box-b {
+  border-bottom: 3px solid var(--newsprint-rule);
+}
+
+.mini-sudoku__cell--given {
+  color: var(--newsprint-ink);
+  cursor: default;
+}
+
+.mini-sudoku__cell--selected {
+  background: var(--lavender-soft);
+}
+
+.mini-sudoku__cell--clash {
+  color: var(--bad);
+  text-decoration: underline wavy;
+}
+
+.mini-sudoku__pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.mini-sudoku__key {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--newsprint-rule);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-family: var(--font-print);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--newsprint-rule);
+  transform: translateY(-3px);
+  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+
+.mini-sudoku__key:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 var(--newsprint-rule);
+}
+
+.mini-sudoku__key:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.mini-sudoku__key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mini-sudoku__key--erase {
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}

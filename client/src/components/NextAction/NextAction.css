@@ -1,0 +1,85 @@
+.next-action {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+/* Objective tile in the accent colour. */
+.next-action__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 14px;
+  background: var(--color-accent-bright);
+  color: var(--on-accent-bright);
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.next-action__icon .icon {
+  position: relative;
+  z-index: 1;
+}
+
+.next-action--clear .next-action__icon {
+  background: var(--light-green);
+}
+
+.next-action__eyebrow {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.next-action__title {
+  margin-top: 2px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.next-action__why {
+  margin-top: var(--space-2);
+  max-width: 70ch;
+  color: var(--color-text-muted);
+}
+
+.next-action__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* The default button breathes: this is the one thing to do next. */
+.next-action__default {
+  min-width: 112px;
+  animation: next-action-pulse 1.8s ease-in-out infinite;
+}
+
+.next-action__default:disabled {
+  animation: none;
+  opacity: 0.6;
+}
+
+@keyframes next-action-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-bright) 55%, transparent); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+@container (max-width: 560px) {
+  .next-action {
+    grid-template-columns: 1fr;
+  }
+
+  .next-action__buttons {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

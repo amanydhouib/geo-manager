@@ -1,0 +1,30 @@
+// GEO Manager database. Scores are probabilistic, so every run is stored and
+// aggregates (visibility, share of voice) are computed from runs, never typed in.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// One prompt asked to one engine at one time.
+model Run {
+  id          String   @id @default(cuid())
+  brandId     String
+  engine      String // chatgpt | gemini | perplexity | claude | ai_overviews | copilot
+  model       String // exact model that answered
+  prompt      String
+  answer      String
+  status      String // complete | refused | truncated
+  mentioned   Boolean
+  position    Int? // 1 = first tracked brand named; null when not mentioned
+  recommended Boolean
+  mentions    Json // [{ brandId, name, position }]
+  durationMs  Int
+  createdAt   DateTime @default(now())
+
+  @@index([brandId, createdAt])
+}

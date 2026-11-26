@@ -1,0 +1,84 @@
+/* A tall scroll track with one sticky stage; --p (0..1) is the scroll progress set from JS. */
+.desk-story {
+  --p: 0;
+  position: relative;
+  height: 820vh;
+  background: var(--desk-night);
+  color: var(--desk-text);
+}
+
+.desk-story__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.desk-story__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.desk-story__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* "How a week works": shown while the camera travels to the book. */
+.desk-story__intro {
+  position: absolute;
+  top: calc(var(--nav-height) + var(--space-10));
+  left: 50%;
+  width: min(640px, calc(100vw - 32px));
+  text-align: center;
+  transform: translate(-50%, calc((0.2 - var(--p)) * 120px));
+  opacity: clamp(0, min((var(--p) - 0.13) * 22, (0.29 - var(--p)) * 22), 1);
+  pointer-events: none;
+}
+
+.desk-story__intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.4vw, 76px);
+  font-weight: var(--display-weight);
+  line-height: 1;
+  letter-spacing: var(--display-tracking);
+}
+
+.desk-story__intro-text {
+  margin-top: var(--space-4);
+  color: var(--desk-text-soft);
+  font-size: var(--text-lg);
+}
+
+.desk-story__hint {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--desk-text-soft);
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  opacity: 0;
+  transition: opacity 600ms var(--ease) 1.2s;
+}
+
+.desk-story--lit .desk-story__hint {
+  opacity: clamp(0, (0.06 - var(--p)) * 20, 1);
+}
+
+/* Without WebGL: keep the words, drop the stage height. */
+.desk-story--flat {
+  height: auto;
+}
+
+.desk-story--flat .desk-story__stage {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .desk-story__hint {
+    display: none;
+  }
+}

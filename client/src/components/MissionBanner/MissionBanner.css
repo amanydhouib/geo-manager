@@ -1,0 +1,51 @@
+.mission-banner {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-banner);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.mission-banner__band {
+  width: 100%;
+  padding: var(--space-8) var(--space-6);
+  background: linear-gradient(90deg, transparent 0%, var(--hud-ink) 18%, var(--hud-ink) 82%, transparent 100%);
+  color: var(--hud-text);
+  text-align: center;
+  animation: mission-banner-life 2800ms var(--ease) forwards;
+}
+
+.mission-banner__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.mission-banner__title {
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mission-banner__detail {
+  margin-top: var(--space-1);
+  color: var(--hud-text-muted);
+}
+
+@keyframes mission-banner-life {
+  0% { opacity: 0; transform: scaleY(0.2); }
+  12% { opacity: 1; transform: none; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 767px) {
+  .mission-banner__headline {
+    font-size: 40px;
+  }
+}

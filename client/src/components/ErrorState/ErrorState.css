@@ -1,0 +1,22 @@
+.error-state {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-negative-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+
+.error-state__title {
+  font-weight: var(--weight-semibold);
+}
+
+.error-state__message {
+  color: var(--color-text-muted);
+}
+
+.error-state__retry {
+  margin-left: auto;
+}

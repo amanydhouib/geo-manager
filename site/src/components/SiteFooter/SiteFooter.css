@@ -1,0 +1,76 @@
+.site-footer {
+  position: relative;
+  min-height: 100svh;
+  padding: var(--space-20) 0 0;
+  overflow: hidden;
+  background: var(--chocolate);
+  color: var(--white);
+}
+
+.site-footer__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+
+.site-footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.site-footer__lead {
+  font-family: var(--font-display);
+  letter-spacing: var(--display-tracking);
+  font-weight: var(--display-weight);
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1;
+}
+
+.site-footer__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 2px;
+  background-position: 0 85%;
+  background-repeat: no-repeat;
+  transition: background-size var(--duration) var(--ease);
+}
+
+.site-footer__link:hover {
+  background-size: 100% 2px;
+}
+
+/* The giant faded wordmark sits behind the cast. */
+.site-footer__wordmark {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  font-family: var(--font-chunky);
+  font-size: clamp(96px, 20vw, 320px);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--chocolate-soft);
+  white-space: nowrap;
+}

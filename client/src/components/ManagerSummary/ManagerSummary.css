@@ -1,0 +1,53 @@
+/* The manager's weekly memo, on paper. */
+.manager-summary {
+  position: relative;
+  max-width: 760px;
+  padding: var(--space-5) var(--space-6) var(--space-5);
+  border: 1px solid var(--paper-border);
+  background: var(--paper-bg);
+  color: var(--paper-text);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* Amber band along the top edge of the memo. */
+.manager-summary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--color-accent-bright);
+}
+
+.manager-summary__eyebrow {
+  position: relative;
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
+
+.manager-summary__headline {
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+}
+
+.manager-summary__text {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  text-wrap: pretty;
+}
+
+.manager-summary__meta {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+@container (max-width: 560px) {
+  .manager-summary {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    transform: none;
+  }
+}

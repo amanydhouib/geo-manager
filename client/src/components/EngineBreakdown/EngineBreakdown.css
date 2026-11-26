@@ -1,0 +1,43 @@
+.engine-breakdown {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.engine-breakdown__row {
+  display: grid;
+  grid-template-columns: 112px 1fr 32px 64px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.engine-breakdown__row:nth-child(even) {
+  background: var(--table-row-alt);
+}
+
+.engine-breakdown__name {
+  white-space: nowrap;
+}
+
+/* Score bar: soft track, amber fill. */
+.engine-breakdown__track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.engine-breakdown__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--bar-fill);
+}
+
+.engine-breakdown__score {
+  text-align: right;
+  font-weight: var(--weight-semibold);
+}

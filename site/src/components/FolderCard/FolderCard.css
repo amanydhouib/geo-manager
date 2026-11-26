@@ -1,0 +1,118 @@
+/* A folder: a darker back with a tab, things sticking out, a front flap; label underneath. */
+.folder-card {
+  --folder: var(--lavender);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.folder-card--lavender { --folder: var(--lavender); }
+.folder-card--butter { --folder: var(--butter); }
+.folder-card--sky { --folder: var(--sky); }
+.folder-card--mint { --folder: var(--mint); }
+.folder-card--pink { --folder: var(--pink); }
+.folder-card--tomato { --folder: var(--tomato); }
+.folder-card--paper { --folder: var(--white); }
+
+.folder-card__folder {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  margin-bottom: var(--space-3);
+}
+
+.folder-card__back {
+  position: absolute;
+  inset: 36% 0 0 0;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--folder) 78%, var(--ink));
+}
+
+.folder-card__back::before {
+  content: '';
+  position: absolute;
+  top: -12%;
+  left: 0;
+  width: 42%;
+  height: 24%;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: inherit;
+}
+
+/* Cut-outs with a white sticker edge and a soft shadow. */
+.folder-card__stuff {
+  position: absolute;
+  inset: 0 4% 34% 4%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translateY(6%);
+  transition: transform 320ms var(--ease-spring);
+}
+
+.folder-card__object,
+.folder-card__agent {
+  filter: drop-shadow(2px 0 0 var(--white)) drop-shadow(-2px 0 0 var(--white)) drop-shadow(0 2px 0 var(--white)) drop-shadow(0 -2px 0 var(--white)) drop-shadow(0 8px 10px rgba(47, 47, 47, 0.22));
+  transition: transform 320ms var(--ease-spring);
+}
+
+.folder-card__object {
+  max-width: 70%;
+  max-height: 100%;
+  object-fit: contain;
+  transform: rotate(-5deg);
+}
+
+.folder-card__agent {
+  width: 52%;
+  margin-left: -16%;
+  transform: rotate(6deg);
+}
+
+.folder-card__front {
+  position: absolute;
+  inset: 56% 0 0 0;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-lg) var(--radius-lg);
+  background: var(--folder);
+  box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.4) inset, 0 12px 24px rgba(47, 47, 47, 0.12);
+  transform-origin: 50% 100%;
+  transition: transform 320ms var(--ease);
+}
+
+.folder-card--paper .folder-card__front,
+.folder-card--paper .folder-card__back {
+  outline: 2px solid var(--line);
+}
+
+.folder-card__label {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.folder-card__note {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.folder-card:hover .folder-card__stuff,
+.folder-card:focus-visible .folder-card__stuff {
+  transform: translateY(-8%);
+}
+
+.folder-card:hover .folder-card__object { transform: rotate(-9deg) scale(1.04); }
+.folder-card:hover .folder-card__agent { transform: rotate(12deg) translateY(-6%); }
+.folder-card:hover .folder-card__front { transform: perspective(600px) rotateX(-14deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-card__stuff,
+  .folder-card__object,
+  .folder-card__agent,
+  .folder-card__front {
+    transition: none;
+  }
+}

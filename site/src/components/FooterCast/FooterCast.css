@@ -1,0 +1,14 @@
+.footer-cast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(110px, 15vw, 230px);
+}
+
+.footer-cast canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}

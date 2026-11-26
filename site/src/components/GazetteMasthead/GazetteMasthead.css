@@ -1,0 +1,51 @@
+.gazette-masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 6px double var(--newsprint-rule);
+  text-align: center;
+}
+
+.gazette-masthead__strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  width: 100%;
+  padding: var(--space-2) 0;
+  border-block: 1px solid var(--newsprint-rule);
+  font-family: var(--font-print);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.gazette-masthead__name {
+  font-family: var(--font-deco);
+  font-size: clamp(48px, 10vw, 152px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: var(--newsprint-ink);
+  text-shadow: 4px 4px 0 var(--lavender);
+}
+
+.gazette-masthead__motto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-print);
+  font-size: var(--text-lg);
+  font-style: italic;
+}
+
+.gazette-masthead__ornament {
+  color: var(--lavender-deep);
+}
+
+@media (max-width: 640px) {
+  .gazette-masthead__strip {
+    justify-content: center;
+  }
+}

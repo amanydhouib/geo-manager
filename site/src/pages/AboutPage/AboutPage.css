@@ -1,0 +1,187 @@
+/* The page is a sheet of newsprint tossed onto a lavender desk. */
+.about-page {
+  min-height: 100svh;
+  padding: calc(var(--nav-height) + var(--space-8)) 0 var(--space-20);
+  background: var(--lavender);
+}
+
+.about-page__paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: clamp(20px, 4vw, 56px);
+  border: 2px solid var(--newsprint-rule);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(31, 26, 23, 0.06) 1px, transparent 0) 0 0 / 6px 6px,
+    var(--newsprint);
+  color: var(--newsprint-ink);
+  font-family: var(--font-print);
+  box-shadow: 14px 14px 0 var(--ink);
+  transform-origin: 50% 0;
+  animation: about-page-toss 900ms var(--ease-spring) both;
+}
+
+@keyframes about-page-toss {
+  0% { transform: translateY(-60px) rotate(-4deg); opacity: 0; }
+  60% { transform: translateY(6px) rotate(0.8deg); opacity: 1; }
+  100% { transform: none; }
+}
+
+.about-page__front {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.about-page__headline {
+  font-family: var(--font-print);
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.about-page__deck {
+  margin: var(--space-4) 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--newsprint-rule);
+  font-size: var(--text-xl);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.about-page__columns {
+  columns: 2 220px;
+  column-gap: var(--space-8);
+  column-rule: 1px solid var(--newsprint-rule);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.about-page__columns p + p {
+  margin-top: var(--space-3);
+  text-indent: 1.5em;
+}
+
+.about-page__columns p:first-child::first-letter {
+  float: left;
+  margin: 6px 8px 0 0;
+  font-family: var(--font-deco);
+  font-size: 72px;
+  line-height: 0.8;
+  color: var(--lavender-deep);
+}
+
+.about-page__staff,
+.about-page__classifieds {
+  padding: var(--space-5);
+  border: 3px double var(--newsprint-rule);
+}
+
+.about-page__box-title,
+.about-page__section-rule {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-deco);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  text-align: center;
+}
+
+.about-page__staff-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-page__member {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--space-3);
+  align-items: center;
+  transition: transform var(--duration) var(--ease-spring);
+}
+
+.about-page__member:hover {
+  transform: rotate(-1.5deg) scale(1.02);
+}
+
+.about-page__member-name {
+  font-weight: 700;
+  font-size: var(--text-lg);
+}
+
+.about-page__member-role {
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--lavender-deep);
+}
+
+.about-page__member-bio {
+  font-size: var(--text-sm);
+}
+
+.about-page__section-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-2xl);
+}
+
+.about-page__section-rule::before,
+.about-page__section-rule::after {
+  content: '';
+  flex: 1;
+  border-top: 3px double var(--newsprint-rule);
+}
+
+.about-page__puzzle-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.about-page__bottom {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 6px double var(--newsprint-rule);
+}
+
+.about-page__story-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.about-page__ad {
+  font-size: var(--text-sm);
+}
+
+.about-page__ad + .about-page__ad {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--newsprint-rule);
+}
+
+@media (max-width: 960px) {
+  .about-page__front,
+  .about-page__puzzle-row,
+  .about-page__bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .about-page__paper {
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}

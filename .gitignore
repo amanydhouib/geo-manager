@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+!.env.example
+*.log
+*.local
+.claude/settings.local.json
+.taste-skill/
+shots/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea

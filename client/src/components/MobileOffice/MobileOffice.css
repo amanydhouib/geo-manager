@@ -1,0 +1,84 @@
+.mobile-office {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--splash-bg);
+  color: var(--hud-text);
+}
+
+.mobile-office__rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-8);
+  list-style: none;
+}
+
+/* Each room is a warm card tinted like its object in the 3D office. */
+.mobile-office__room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 132px;
+  padding: var(--space-4);
+  border: 1px solid var(--hud-line);
+  border-radius: var(--radius-lg);
+  background: rgba(246, 241, 232, 0.06);
+  color: var(--hud-text);
+  text-align: left;
+}
+
+.mobile-office__room--objective {
+  border-color: var(--color-accent-bright);
+  box-shadow: 0 0 0 1px var(--color-accent-bright);
+}
+
+.mobile-office__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: auto;
+  border-radius: var(--radius-md);
+  background: var(--hud-text);
+  color: var(--hud-ink-solid);
+}
+
+.mobile-office__room--objective .mobile-office__icon {
+  background: var(--color-accent-bright);
+}
+
+.mobile-office__place {
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-text-muted);
+}
+
+.mobile-office__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.mobile-office__flag {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 1px var(--space-2);
+  background: var(--color-accent-bright);
+  color: var(--on-accent-bright);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+}
+
+.mobile-office__error {
+  padding: var(--space-12) var(--space-4);
+}

@@ -1,0 +1,17 @@
+.office-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.office-canvas__gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.office-canvas__gl:active {
+  cursor: grabbing;
+}

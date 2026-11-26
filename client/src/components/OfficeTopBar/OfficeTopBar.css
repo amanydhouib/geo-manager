@@ -1,0 +1,135 @@
+.office-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  pointer-events: none;
+}
+
+.office-top-bar > * {
+  pointer-events: auto;
+}
+
+.office-top-bar__wordmark {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--hud-ink);
+  color: var(--hud-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--hud-shadow);
+}
+
+.office-top-bar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--hud-ink);
+  color: var(--hud-text);
+  box-shadow: var(--hud-shadow);
+}
+
+.office-top-bar__demo {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--hud-line);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  color: var(--hud-text-muted);
+  white-space: nowrap;
+}
+
+.office-top-bar__brand {
+  color: var(--hud-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.office-top-bar__domain {
+  font-weight: var(--weight-regular);
+  color: var(--hud-text-muted);
+}
+
+.office-top-bar__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(246, 241, 232, 0.12);
+  color: var(--hud-text);
+}
+
+.office-top-bar__icon:hover {
+  background: rgba(246, 241, 232, 0.22);
+}
+
+/* Theme picker: a swatch dot and a quiet pop-up menu. */
+.office-top-bar__palette {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-left: 1px solid var(--hud-line);
+}
+
+.office-top-bar__palette select {
+  max-width: 132px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--hud-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.office-top-bar__palette option {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.office-top-bar__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-bright);
+  box-shadow: 0 0 0 2px var(--hud-line);
+}
+
+@media (max-width: 767px) {
+  .office-top-bar {
+    position: sticky;
+    background: var(--hud-ink-solid);
+    padding: 0 var(--space-4);
+  }
+
+  .office-top-bar__wordmark {
+    color: var(--hud-text);
+    text-shadow: none;
+    font-size: var(--text-lg);
+  }
+
+  .office-top-bar__demo,
+  .office-top-bar__brand {
+    display: none;
+  }
+
+  .office-top-bar__palette {
+    border-left: 0;
+  }
+}

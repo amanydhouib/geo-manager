@@ -1,0 +1,77 @@
+.how-it-works {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--space-20) 0;
+  background: var(--white);
+}
+
+.how-it-works__title {
+  max-width: 900px;
+  margin-bottom: var(--space-12);
+  font-family: var(--font-display);
+  font-size: var(--text-huge);
+  font-weight: var(--display-weight);
+  line-height: 0.92;
+  letter-spacing: var(--display-tracking);
+}
+
+.how-it-works__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-it-works__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.how-it-works__card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.how-it-works__card--briefing { background: var(--lavender-soft); }
+.how-it-works__card--visibility { background: var(--butter-soft); }
+.how-it-works__card--competitors { background: var(--pink-soft); }
+.how-it-works__card--actions { background: var(--mint-soft); }
+
+.how-it-works__number {
+  font-family: var(--font-chunky);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.how-it-works__card-title {
+  font-family: var(--font-display);
+  letter-spacing: var(--display-tracking);
+  font-size: var(--text-2xl);
+  font-weight: var(--display-weight);
+  line-height: 1;
+}
+
+.how-it-works__text {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) {
+  .how-it-works__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .how-it-works__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
