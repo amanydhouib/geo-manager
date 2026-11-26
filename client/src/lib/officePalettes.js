@@ -3,7 +3,7 @@
 // [data-palette="<id>"]. Keep the two in step when adding a palette. `mushroom` is the lacquer of
 // the mid-century lamps (lib/officeFurniture.js); the design classics keep their own materials.
 
-export const DEFAULT_PALETTE = 'sidi';
+export const DEFAULT_PALETTE = 'night';
 
 export const PALETTES = {
   sidi: {

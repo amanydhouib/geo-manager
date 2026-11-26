@@ -12,10 +12,10 @@ function OfficeTeaser({ office, site }) {
         </div>
         <a className="office-teaser__shots" href={site.appUrl} aria-label={`${site.secondaryAction}: open the 3D office`}>
           <span className="office-teaser__shot office-teaser__shot--main">
-            <img src="/office-sidi.jpg" alt="The GEO Manager office with the briefing table, whiteboard, TV and phone booth" width="800" height="500" />
+            <img src="/office-night.jpg" alt="The GEO Manager office at night, with the briefing table, whiteboard, TV and phone booth" width="800" height="500" />
           </span>
           <span className="office-teaser__shot office-teaser__shot--side">
-            <img src="/office-booth.jpg" alt="The phone booth panel, where you ask an AI engine a question live" width="800" height="500" />
+            <img src="/office-booth-night.jpg" alt="The phone booth panel, where you ask an AI engine a question live" width="800" height="500" />
           </span>
         </a>
       </div>

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { getSession } from './services/api';
 import { DEFAULT_PALETTE, PALETTES } from './lib/officePalettes';
+
+// v2: Night shift became the default (Nov 2026); older saved choices start fresh once.
+const PALETTE_KEY = 'palette-v2';
 import Office from './components/Office/Office';
 import MobileOffice from './components/MobileOffice/MobileOffice';
 import LoadingState from './components/LoadingState/LoadingState';
@@ -11,7 +14,7 @@ const PHONE_QUERY = '(max-width: 767px)';
 
 function readPalette() {
   try {
-    const saved = localStorage.getItem('palette');
+    const saved = localStorage.getItem(PALETTE_KEY);
     return PALETTES[saved] ? saved : DEFAULT_PALETTE;
   } catch {
     return DEFAULT_PALETTE;
@@ -47,7 +50,7 @@ function App() {
     document.documentElement.dataset.palette = palette;
     try {
       localStorage.setItem('theme', theme);
-      localStorage.setItem('palette', palette);
+      localStorage.setItem(PALETTE_KEY, palette);
     } catch {
       // storage unavailable: the theme still applies for this visit
     }
