@@ -167,7 +167,7 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
 geo-manager/
 ├── AGENTS.md
 ├── CLAUDE.md                     # points to this file
-├── .claude/skills/design-taste-frontend/   # UI taste skill (see §6)
+├── README.md                     # how to install and run locally
 ├── client/                       # React + Vite
 │   └── src/
 │       ├── main.jsx
@@ -224,7 +224,7 @@ geo-manager/
 ## 6. UI and design taste
 
 ### 6.1 The skill
-A design skill is installed at `.claude/skills/design-taste-frontend/` (from
+A design skill (kept outside the repo since Nov 2026, in `../geo-manager-claude/skills/design-taste-frontend/`; copy it back to `.claude/skills/` to use it) is available (from
 [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT). It is built for **marketing
 websites**. Use it for the public **landing page** and marketing pages. For the **app dashboard**,
 follow §6.2, which takes the same principles and applies them to a product UI.

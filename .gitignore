@@ -6,7 +6,8 @@ dist-ssr/
 !.env.example
 *.log
 *.local
-.claude/settings.local.json
+# Claude Code settings and skills live outside the repo (../geo-manager-claude)
+.claude/
 .taste-skill/
 shots/
 .DS_Store
