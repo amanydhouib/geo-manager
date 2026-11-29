@@ -70,6 +70,7 @@ export function drawMemo(briefing) {
     ctx.fillText('This week:', 48, y);
     y += 44;
     ctx.font = `400 24px ${SANS}`;
+    if (!briefing.topActions.length) ctx.fillText('Nothing open. New tasks follow the next answers.', 48, y);
     briefing.topActions.forEach((a, i) => {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2;
@@ -135,10 +136,22 @@ export function drawTv(trend, score) {
     ctx.fillText('VISIBILITY SCORE · LAST 12 WEEKS', 60, 70);
     ctx.fillStyle = AMBER;
     ctx.font = `140px ${DISPLAY}`;
-    ctx.fillText(String(score.value), 60, 220);
-    ctx.font = `600 34px ${SANS}`;
-    ctx.fillStyle = score.delta >= 0 ? '#4cc38a' : '#f07167';
-    ctx.fillText(`${score.delta >= 0 ? '▲' : '▼'} ${Math.abs(score.delta)} ${score.deltaUnit}`, 60, 275);
+    ctx.fillText(score.value === null ? '–' : String(score.value), 60, 220);
+    if (score.delta !== null) {
+      ctx.font = `600 34px ${SANS}`;
+      ctx.fillStyle = score.delta >= 0 ? '#4cc38a' : '#f07167';
+      ctx.fillText(`${score.delta >= 0 ? '▲' : '▼'} ${Math.abs(score.delta)} ${score.deltaUnit}`, 60, 275);
+    }
+    // A new office has no answers yet: say what to do instead of drawing an empty chart.
+    if (trend.points.length < 2) {
+      ctx.fillStyle = 'rgba(246,241,232,0.75)';
+      ctx.font = `500 34px ${SANS}`;
+      ctx.fillText(trend.points.length ? 'One week of answers so far.' : 'No answers yet.', 330, 300);
+      ctx.fillStyle = 'rgba(246,241,232,0.5)';
+      ctx.font = `400 26px ${SANS}`;
+      ctx.fillText('Make calls in the phone booth. The trend appears after two weeks.', 330, 350);
+      return;
+    }
 
     const left = 330;
     const top = 110;
@@ -161,14 +174,14 @@ export function drawTv(trend, score) {
       trend.points.forEach((p, i) => (i ? ctx.lineTo(px(i), py(p[key])) : ctx.moveTo(px(i), py(p[key]))));
       ctx.stroke();
     };
-    line('leader', 'rgba(246,241,232,0.45)', 4);
-    line('smu', AMBER, 8);
+    if (trend.leaderName) line('leader', 'rgba(246,241,232,0.45)', 4);
+    line('brand', AMBER, 8);
     ctx.fillStyle = 'rgba(246,241,232,0.6)';
     ctx.font = `400 22px ${SANS}`;
     ctx.fillText(trend.points[0].week, left, h - 40);
     ctx.textAlign = 'right';
     ctx.fillText(trend.points[trend.points.length - 1].week, left + cw, h - 40);
-    ctx.fillText(`— ${trend.leaderName}`, left + cw, top - 20);
+    if (trend.leaderName) ctx.fillText(`— ${trend.leaderName}`, left + cw, top - 20);
   });
 }
 
@@ -181,7 +194,7 @@ export function drawCalendar(actions, period) {
     ctx.fillStyle = '#ffffff';
     ctx.font = `64px ${DISPLAY}`;
     ctx.textAlign = 'center';
-    const start = new Date(period.start + 'T00:00:00');
+    const start = new Date((period.end || period.start) + 'T00:00:00');
     ctx.fillText(start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase(), w / 2, 82);
     const year = start.getFullYear();
     const month = start.getMonth();
@@ -189,6 +202,7 @@ export function drawCalendar(actions, period) {
     const days = new Date(year, month + 1, 0).getDate();
     const due = {};
     actions.forEach((a) => {
+      if (!a.dueDate) return;
       const d = new Date(a.dueDate + 'T00:00:00');
       if (d.getMonth() === month) due[d.getDate()] = a.status;
     });
@@ -218,7 +232,15 @@ export function drawPosters(shareOfVoice) {
     ctx.font = `72px ${DISPLAY}`;
     ctx.fillText('WHO WINS THE ANSWERS', 60, 110);
     ctx.font = `500 30px ${SANS}`;
-    const max = Math.max(...shareOfVoice.map((r) => r.share));
+    if (!shareOfVoice.length) {
+      ctx.fillStyle = 'rgba(246,241,232,0.75)';
+      ctx.fillText('No answers to compare yet.', 60, 220);
+      ctx.fillStyle = 'rgba(246,241,232,0.5)';
+      ctx.font = `400 26px ${SANS}`;
+      ctx.fillText('Call an engine from the booth. Share of voice appears here.', 60, 270);
+      return;
+    }
+    const max = Math.max(1, ...shareOfVoice.map((r) => r.share));
     shareOfVoice.forEach((row, i) => {
       const y = 190 + i * 72;
       ctx.fillStyle = row.isBrand ? AMBER : 'rgba(246,241,232,0.8)';

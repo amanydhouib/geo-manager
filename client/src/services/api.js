@@ -1,145 +1,101 @@
-// Data access layer. Most functions read data.js today and become a fetch() to Express later;
-// getRuns and askEngine (bottom of the file) already call the real Express API through the Vite /api proxy.
-// Keep function names and return shapes identical to the REST endpoints in AGENTS.md §4.
-import {
-  app,
-  currentUser,
-  brand,
-  engines,
-  competitors,
-  period,
-  briefing,
-  visibilityTrend,
-  trendLeaderName,
-  engineBreakdown,
-  shareOfVoice,
-  prompts,
-  actions,
-  siteFindings,
-} from '../data/data';
+// Data access layer: every function calls the Express API (through the Vite /api proxy).
+// The session lives in an httpOnly cookie the browser sends by itself; this file never sees it.
+// Function names and shapes match the REST endpoints in AGENTS.md §4.
 
-const MOCK_DELAY_MS = 250;
-
-function mock(value) {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(structuredClone(value)), MOCK_DELAY_MS);
-  });
-}
-
-// GET /api/session
-export function getSession() {
-  return mock({
-    app,
-    user: currentUser,
-    brand,
-    openActionCount: actions.filter((a) => a.status !== 'done').length,
-  });
-}
-
-// GET /api/brands/:id/briefing
-export function getBriefing(brandId) {
-  const engineName = (id) => engines.find((e) => e.id === id)?.name ?? id;
-  return mock({
-    brandId,
-    period,
-    greeting: briefing.greeting,
-    headline: briefing.headline,
-    summary: briefing.summary,
-    kpis: briefing.kpis,
-    alerts: briefing.alerts.map((a) => ({ ...a, engineName: a.engine ? engineName(a.engine) : null })),
-    topActions: briefing.topActionIds.map((id) => actions.find((a) => a.id === id)),
-    trend: { leaderName: trendLeaderName, points: visibilityTrend },
-    engines: engineBreakdown.map((e) => ({ ...e, name: engineName(e.engineId) })),
-    shareOfVoice,
-    siteFindings,
-  });
-}
-
-// GET /api/brands/:id/visibility
-export function getVisibility(brandId) {
-  const engineName = (id) => engines.find((e) => e.id === id)?.name ?? id;
-  return mock({
-    brandId,
-    period,
-    score: briefing.kpis.find((k) => k.id === 'visibility'),
-    kpis: briefing.kpis,
-    trend: { leaderName: trendLeaderName, points: visibilityTrend },
-    engines: engineBreakdown.map((e) => ({ ...e, name: engineName(e.engineId) })),
-  });
-}
-
-// GET /api/brands/:id/competitors
-export function getCompetitors(brandId) {
-  return mock({ brandId, period, competitors, shareOfVoice });
-}
-
-// GET /api/brands/:id/prompts
-export function getPrompts() {
-  return mock(prompts);
-}
-
-// GET /api/brands/:id/actions
-export function getActions() {
-  return mock(actions);
-}
-
-// PATCH /api/brands/:id/actions/:actionId
-export function updateActionStatus(brandId, actionId, status) {
-  const action = actions.find((a) => a.id === actionId);
-  if (!action) return Promise.reject(new Error('Action not found'));
-  action.status = status;
-  return mock(action);
-}
-
-// ---------- Live engine runs (real Express API, not data.js) ----------
+const OFFLINE = 'Could not reach the server. Start everything with: npm --prefix site run dev';
 
 async function apiError(res) {
+  let message = `The server answered ${res.status}.`;
+  let code = 'http_error';
   try {
     const body = await res.json();
-    return new Error(body.error?.message || `Request failed (${res.status})`);
+    message = body.error?.message || message;
+    code = body.error?.code || code;
   } catch {
-    return new Error(`The server answered ${res.status}. Is the API running? (cd server && npm run dev)`);
+    // not JSON: keep the generic message
   }
+  const err = new Error(message);
+  err.status = res.status;
+  err.code = code;
+  return err;
 }
+
+async function request(method, path, body) {
+  let res;
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(OFFLINE);
+  }
+  if (!res.ok) throw await apiError(res);
+  return res.status === 204 ? null : res.json();
+}
+
+const enc = encodeURIComponent;
+
+// ---------- Account ----------
+
+// GET /api/session -> the user and their businesses, or null when signed out.
+export async function getSession() {
+  const session = await request('GET', '/session');
+  return session.user ? session : null;
+}
+export const signUp = (name, email, password) => request('POST', '/auth/signup', { name, email, password });
+export const signIn = (email, password) => request('POST', '/auth/login', { email, password });
+export const signOut = () => request('POST', '/auth/logout');
+
+// ---------- Businesses ----------
+
+export const createBrand = (fields) => request('POST', '/brands', fields);
+export const getBrand = (brandId) => request('GET', `/brands/${enc(brandId)}`);
+export const verifyBrand = (brandId) => request('POST', `/brands/${enc(brandId)}/verify`);
+export const getMembers = (brandId) => request('GET', `/brands/${enc(brandId)}/members`);
+export const addMember = (brandId, email, role = 'member') => request('POST', `/brands/${enc(brandId)}/members`, { email, role });
+export const removeMember = (brandId, userId) => request('DELETE', `/brands/${enc(brandId)}/members/${enc(userId)}`);
+export const cancelInvite = (brandId, inviteId) => request('DELETE', `/brands/${enc(brandId)}/invites/${enc(inviteId)}`);
+
+// ---------- One business's office ----------
+
+export const getBriefing = (brandId) => request('GET', `/brands/${enc(brandId)}/briefing`);
+export const getVisibility = (brandId) => request('GET', `/brands/${enc(brandId)}/visibility`);
+export const getCompetitors = (brandId) => request('GET', `/brands/${enc(brandId)}/competitors`);
+export const addCompetitor = (brandId, name) => request('POST', `/brands/${enc(brandId)}/competitors`, { name });
+export const removeCompetitor = (brandId, id) => request('DELETE', `/brands/${enc(brandId)}/competitors/${enc(id)}`);
+export const getPrompts = (brandId) => request('GET', `/brands/${enc(brandId)}/prompts`);
+export const addPrompt = (brandId, text, language = 'en') => request('POST', `/brands/${enc(brandId)}/prompts`, { text, language });
+export const removePrompt = (brandId, id) => request('DELETE', `/brands/${enc(brandId)}/prompts/${enc(id)}`);
+export const getActions = (brandId) => request('GET', `/brands/${enc(brandId)}/actions`);
+export const updateActionStatus = (brandId, actionId, status) =>
+  request('PATCH', `/brands/${enc(brandId)}/actions/${enc(actionId)}`, { status });
+
+// ---------- Live engine runs ----------
 
 // GET /api/engines — which engines can take a call right now.
-export async function getEngines() {
-  let res;
-  try {
-    res = await fetch('/api/engines');
-  } catch {
-    throw new Error('Could not reach the API. Start it with: cd server && npm run dev');
-  }
-  if (!res.ok) throw await apiError(res);
-  return res.json();
-}
+export const getEngines = () => request('GET', '/engines');
 
 // GET /api/brands/:id/runs
-export async function getRuns(brandId) {
-  let res;
-  try {
-    res = await fetch(`/api/brands/${brandId}/runs`);
-  } catch {
-    throw new Error('Could not reach the API. Start it with: cd server && npm run dev');
-  }
-  if (!res.ok) throw await apiError(res);
-  return res.json();
-}
+export const getRuns = (brandId) => request('GET', `/brands/${enc(brandId)}/runs`);
 
 // POST /api/brands/:id/runs — asks an engine live and streams the answer.
 // onEvent(type, data) receives 'start', 'delta', 'done' and 'error' as they arrive.
 export async function askEngine(brandId, prompt, { engine, onEvent, signal }) {
   let res;
   try {
-    res = await fetch(`/api/brands/${brandId}/runs`, {
+    res = await fetch(`/api/brands/${enc(brandId)}/runs`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt, engine }),
       signal,
     });
   } catch (err) {
     if (err.name === 'AbortError') return;
-    throw new Error('Could not reach the API. Start it with: cd server && npm run dev');
+    throw new Error(OFFLINE);
   }
   if (!res.ok) throw await apiError(res);
 

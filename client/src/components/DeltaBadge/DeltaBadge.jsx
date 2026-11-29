@@ -4,6 +4,9 @@ import './DeltaBadge.css';
 // `trend` says whether the change is good ('up') or bad ('down'), independent of the sign.
 function DeltaBadge({ value, unit = '', trend }) {
   const suffix = unit ? ` ${unit}` : '';
+  if (value === null || value === undefined) {
+    return <span className="delta-badge delta-badge--flat num" aria-label="No earlier week to compare">–</span>;
+  }
   if (value === 0) {
     return <span className={`delta-badge delta-badge--flat num`}>– 0{suffix}</span>;
   }

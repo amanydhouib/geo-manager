@@ -75,3 +75,8 @@
 .prompt-table th.prompt-table__num {
   text-align: right;
 }
+
+.prompt-table__none {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

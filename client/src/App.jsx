@@ -1,41 +1,46 @@
 import { useState, useEffect } from 'react';
-import { getSession } from './services/api';
+import { getSession, signOut } from './services/api';
 import { DEFAULT_PALETTE, PALETTES } from './lib/officePalettes';
-
-// v2: Night shift became the default (Nov 2026); older saved choices start fresh once.
-const PALETTE_KEY = 'palette-v2';
 import Office from './components/Office/Office';
 import MobileOffice from './components/MobileOffice/MobileOffice';
+import AuthPage from './components/AuthPage/AuthPage';
+import CreateBrandPage from './components/CreateBrandPage/CreateBrandPage';
+import VerifyBrandPage from './components/VerifyBrandPage/VerifyBrandPage';
+import TeamDialog from './components/TeamDialog/TeamDialog';
 import LoadingState from './components/LoadingState/LoadingState';
 import ErrorState from './components/ErrorState/ErrorState';
 import './App.css';
 
+// v2: Night shift became the default (Nov 2026); older saved choices start fresh once.
+const PALETTE_KEY = 'palette-v2';
+const BRAND_KEY = 'active-brand';
 const PHONE_QUERY = '(max-width: 767px)';
 
-function readPalette() {
+function read(key, fallback, valid = () => true) {
   try {
-    const saved = localStorage.getItem(PALETTE_KEY);
-    return PALETTES[saved] ? saved : DEFAULT_PALETTE;
+    const v = localStorage.getItem(key);
+    return v && valid(v) ? v : fallback;
   } catch {
-    return DEFAULT_PALETTE;
+    return fallback;
   }
 }
 
-function readTheme() {
-  try {
-    return localStorage.getItem('theme') || 'light';
-  } catch {
-    return 'light';
-  }
-}
-
-// Loads the session, keeps the theme, and picks the 3D office or the phone version.
+// Session first: signed out -> sign in / sign up; no business yet -> create one, then prove you
+// own it (or skip); otherwise the office of the chosen business. Each business mounts its own office.
 function App() {
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(undefined);
   const [error, setError] = useState(null);
-  const [theme, setTheme] = useState(readTheme);
-  const [palette, setPalette] = useState(readPalette);
+  const [screen, setScreen] = useState('office'); // office | create | verify
+  const [verifyId, setVerifyId] = useState(null);
+  const [teamOpen, setTeamOpen] = useState(false);
+  const [activeId, setActiveId] = useState(() => read(BRAND_KEY, null));
+  const [theme, setTheme] = useState(() => read('theme', 'light'));
+  const [palette, setPalette] = useState(() => read(PALETTE_KEY, DEFAULT_PALETTE, (v) => Boolean(PALETTES[v])));
   const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE_QUERY).matches);
+
+  function refresh() {
+    return getSession().then(setSession).catch((err) => setError(err.message));
+  }
 
   useEffect(() => {
     let active = true;
@@ -51,10 +56,11 @@ function App() {
     try {
       localStorage.setItem('theme', theme);
       localStorage.setItem(PALETTE_KEY, palette);
+      if (activeId) localStorage.setItem(BRAND_KEY, activeId);
     } catch {
-      // storage unavailable: the theme still applies for this visit
+      // storage unavailable: the choices still apply for this visit
     }
-  }, [theme, palette]);
+  }, [theme, palette, activeId]);
 
   useEffect(() => {
     const query = window.matchMedia(PHONE_QUERY);
@@ -64,18 +70,71 @@ function App() {
   }, []);
 
   if (error) return <div className="app__center"><ErrorState message={error} /></div>;
-  if (!session) return <div className="app__center"><LoadingState label="Starting up" /></div>;
+  if (session === undefined) return <div className="app__center"><LoadingState label="Starting up" /></div>;
 
+  if (!session) {
+    const mode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'signin';
+    return <AuthPage initialMode={mode} onAuthed={setSession} />;
+  }
+
+  const hasBrands = session.brands.length > 0;
+  if (!hasBrands || screen === 'create') {
+    return (
+      <CreateBrandPage
+        isFirst={!hasBrands}
+        onCancel={hasBrands ? () => setScreen('office') : null}
+        onCreated={(brand) => {
+          setActiveId(brand.id);
+          setVerifyId(brand.id);
+          setScreen('verify');
+          refresh();
+        }}
+      />
+    );
+  }
+
+  const current = session.brands.find((b) => b.id === activeId) || session.brands[0];
+  // With REQUIRE_VERIFICATION on, an unverified business stays on the security step (no skip).
+  const mustVerify = session.requireVerification && !current.verified;
+  if ((screen === 'verify' && verifyId) || mustVerify) {
+    return (
+      <VerifyBrandPage
+        key={mustVerify ? current.id : verifyId}
+        brandId={mustVerify ? current.id : verifyId}
+        isFirst={session.brands.length === 1}
+        allowSkip={!session.requireVerification}
+        onDone={() => { setScreen('office'); refresh(); }}
+      />
+    );
+  }
+
+  const brand = { ...current, website: `https://${current.domain}` };
+  const account = {
+    user: session.user,
+    brands: session.brands,
+    activeBrand: brand,
+    onSwitch: setActiveId,
+    onAddBrand: () => setScreen('create'),
+    onTeam: () => setTeamOpen(true),
+    onVerify: () => { setVerifyId(brand.id); setScreen('verify'); },
+    onSignOut: () => signOut().finally(() => setSession(null)),
+  };
   const props = {
     app: session.app,
-    brand: session.brand,
+    brand,
+    account,
     theme,
     palette,
     onPaletteChange: setPalette,
     onToggleTheme: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
   };
 
-  return isPhone ? <MobileOffice {...props} /> : <Office {...props} />;
+  return (
+    <>
+      {isPhone ? <MobileOffice key={brand.id} {...props} /> : <Office key={brand.id} {...props} />}
+      {teamOpen && <TeamDialog brand={brand} onClose={() => setTeamOpen(false)} />}
+    </>
+  );
 }
 
 export default App;

@@ -11,7 +11,7 @@ function DeskHeroCard({ hero, site }) {
       </h1>
       <p className="desk-hero__sub">{hero.sub}</p>
       <div className="desk-hero__actions">
-        <a className="btn desk-hero__primary" href="#contact">{site.primaryAction}</a>
+        <a className="btn desk-hero__primary" href={site.signUpUrl}>{site.primaryAction}</a>
         <a className="desk-hero__link" href={site.appUrl}>{site.secondaryAction}</a>
       </div>
     </div>

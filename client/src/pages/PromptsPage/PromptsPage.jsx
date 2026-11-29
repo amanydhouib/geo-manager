@@ -9,6 +9,7 @@ import LiveAnswer from '../../components/LiveAnswer/LiveAnswer';
 import RunVerdict from '../../components/RunVerdict/RunVerdict';
 import RunHistory from '../../components/RunHistory/RunHistory';
 import PromptTable from '../../components/PromptTable/PromptTable';
+import PromptAdder from '../../components/PromptAdder/PromptAdder';
 import './PromptsPage.css';
 
 const IDLE = { status: 'idle', text: '', brands: [], engine: '', model: '', analysis: null, run: null, error: null, controller: null };
@@ -77,10 +78,16 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
 
   if (loading) return <LoadingState label="Loading the booth" />;
   if (error) return <ErrorState message={error} />;
-  if (!prompts || prompts.length === 0) return <EmptyState title="No prompts tracked" message="Add the questions your customers ask AI engines." />;
-
-  const sorted = [...prompts].sort((a, b) => a.mentionRate - b.mentionRate);
-  const weak = prompts.filter((p) => p.mentionRate < 30).length;
+  const list = prompts || [];
+  // Not-yet-asked prompts first (they need a call), then the weakest.
+  const sorted = [...list].sort((a, b) => (a.mentionRate ?? -1) - (b.mentionRate ?? -1));
+  const asked = list.filter((p) => p.mentionRate !== null);
+  const weak = asked.filter((p) => p.mentionRate < 30).length;
+  const tableTitle = !list.length
+    ? 'No prompts tracked yet'
+    : !asked.length
+      ? 'Ask each prompt once to see where you stand'
+      : `${weak} of ${asked.length} asked prompts mention ${brand.shortName} in under 30% of answers`;
   const isBusy = call.status === 'ringing' || call.status === 'streaming';
 
   return (
@@ -108,12 +115,9 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
         {runs.length > 0 && <RunHistory runs={runs} />}
       </GroupBox>
 
-      <GroupBox
-        title={`${weak} of ${prompts.length} prompts mention ${brand.shortName} in under 30% of answers`}
-        caption="Tracked prompts, weakest first (demo values until nightly tracking runs)"
-        flush
-      >
-        <PromptTable prompts={sorted} />
+      <GroupBox title={tableTitle} caption="Tracked prompts, from your stored calls" flush>
+        {list.length > 0 ? <PromptTable prompts={sorted} /> : <EmptyState title="No prompts yet" message="Add the questions your customers ask AI engines." />}
+        <PromptAdder brandId={brand.id} onAdded={(p) => setPrompts((cur) => [...(cur || []), p])} />
       </GroupBox>
     </div>
   );

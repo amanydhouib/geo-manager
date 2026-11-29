@@ -20,7 +20,7 @@ const BANNER_MS = 2800;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The 3D office with its mission layer. Fly to a station, a title card flashes, the panel opens.
-function Office({ app, brand, theme, palette, onPaletteChange, onToggleTheme }) {
+function Office({ app, brand, account, theme, palette, onPaletteChange, onToggleTheme }) {
   const [controller, setController] = useState(null);
   const [flying, setFlying] = useState(false);
   const [sceneError, setSceneError] = useState(null);
@@ -135,7 +135,7 @@ function Office({ app, brand, theme, palette, onPaletteChange, onToggleTheme }) 
       <span className="office__letterbox office__letterbox--top" aria-hidden="true" />
       <span className="office__letterbox office__letterbox--bottom" aria-hidden="true" />
 
-      {entered && <OfficeTopBar app={app} brand={brand} theme={theme} palette={palette} onPaletteChange={onPaletteChange} onToggleTheme={onToggleTheme} onHome={goHome} />}
+      {entered && <OfficeTopBar app={app} account={account} theme={theme} palette={palette} onPaletteChange={onPaletteChange} onToggleTheme={onToggleTheme} onHome={goHome} />}
       {entered && !focusedId && !flying && objective && (
         <MissionObjective objective={objective} onGo={() => goTo(objective.stationId)} />
       )}

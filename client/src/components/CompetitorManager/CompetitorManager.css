@@ -1,0 +1,90 @@
+.competitor-manager {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.competitor-manager__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.competitor-manager__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.competitor-manager__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+}
+
+.competitor-manager__remove {
+  padding: 2px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.competitor-manager__remove:hover {
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+
+.competitor-manager__form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.competitor-manager__field {
+  flex: 1;
+}
+
+.competitor-manager__field input {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.competitor-manager__add {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.competitor-manager__add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.competitor-manager__error {
+  margin: 0;
+  color: var(--color-negative);
+  font-size: var(--text-sm);
+}

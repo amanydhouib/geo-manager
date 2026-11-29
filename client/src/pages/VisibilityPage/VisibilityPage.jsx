@@ -33,21 +33,31 @@ function VisibilityPage({ brand }) {
 
   if (loading) return <LoadingState label="Loading visibility" />;
   if (error) return <ErrorState message={error} onRetry={handleRetry} />;
-  if (!data || data.trend.points.length === 0) return <EmptyState title="No visibility data yet" message="Scores appear after the first week of engine runs." />;
+  if (!data || data.trend.points.length === 0) {
+    return <EmptyState title="No visibility data yet" message="Make a call in the phone booth. Every answer is stored and counts toward this score." />;
+  }
 
   const last = data.trend.points[data.trend.points.length - 1];
+  const gap = data.trend.leaderName && last.leader !== null ? last.leader - last.brand : null;
+  const title = gap === null
+    ? `Your visibility score is ${last.brand}/100`
+    : gap > 0
+      ? `${data.trend.leaderName} is ${gap} points ahead of you`
+      : `You lead ${data.trend.leaderName} by ${-gap} points`;
 
   return (
     <div className="visibility-page">
       <GroupBox
-        title={`Your score is climbing, but the gap to ${data.trend.leaderName} is still ${last.leader - last.smu} points`}
-        caption="Visibility score, last 12 weeks"
+        title={title}
+        caption={`Visibility score, last ${data.trend.points.length} week${data.trend.points.length > 1 ? 's' : ''} with answers`}
       >
         <ScoreTrendChart points={data.trend.points} brandName={brand.shortName} leaderName={data.trend.leaderName} />
       </GroupBox>
-      <GroupBox title={`${data.engines[0].name} mentions you most`} caption="Visibility score by AI engine this week" flush>
-        <EngineBreakdown engines={data.engines} />
-      </GroupBox>
+      {data.engines.length > 0 && (
+        <GroupBox title={`${data.engines[0].name} mentions you most`} caption="Visibility score by AI engine this week" flush>
+          <EngineBreakdown engines={data.engines} />
+        </GroupBox>
+      )}
       <GroupBox title="Every metric this week" flush>
         <MetricTable kpis={data.kpis} />
       </GroupBox>

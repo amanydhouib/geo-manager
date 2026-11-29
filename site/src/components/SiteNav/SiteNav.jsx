@@ -24,7 +24,7 @@ function SiteNav({ site, page, onNavigate }) {
           <button type="button" className="site-nav__link" onClick={() => go('home')} aria-current={page === 'home' ? 'page' : undefined}>Home</button>
           <button type="button" className="site-nav__link" onClick={() => go('about')} aria-current={page === 'about' ? 'page' : undefined}>The GEO Gazette</button>
           <a className="site-nav__link" href={site.appUrl}>{site.secondaryAction}</a>
-          <a className="btn site-nav__cta" href="#contact" onClick={() => go('home')}>{site.primaryAction}</a>
+          <a className="btn site-nav__cta" href={site.signUpUrl}>{site.primaryAction}</a>
         </nav>
       </div>
     </header>

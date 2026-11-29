@@ -54,6 +54,7 @@ function BriefingPage({ brand, onNavigate, onActionChanged }) {
   const nextAction = data.topActions.find((a) => a.status !== 'done') || null;
   const openCount = data.topActions.filter((a) => a.status !== 'done').length;
   const failing = data.siteFindings.filter((f) => f.status !== 'pass').length;
+  const hasFindings = data.siteFindings.length > 0;
 
   return (
     <div className="briefing-page">
@@ -74,19 +75,23 @@ function BriefingPage({ brand, onNavigate, onActionChanged }) {
       <GroupBox title="This week in numbers" flush>
         <MetricTable kpis={data.kpis} />
       </GroupBox>
-      <GroupBox title="Needs your attention" caption={`${data.alerts.length} changes since last week`} flush>
-        <ul className="briefing-page__list">
-          {data.alerts.map((alert) => <AlertItem key={alert.id} alert={alert} />)}
-        </ul>
-      </GroupBox>
-      <GroupBox
-        title={`${failing} issues on ${brand.domain} affect AI crawlers`}
-        caption="Checked on the live site"
-        aside={`Checked ${data.siteFindings[0].checkedAt}`}
-        flush
-      >
-        <SiteFindings findings={data.siteFindings} />
-      </GroupBox>
+      {data.alerts.length > 0 && (
+        <GroupBox title="Needs your attention" caption={`${data.alerts.length} thing${data.alerts.length > 1 ? 's' : ''} to look at`} flush>
+          <ul className="briefing-page__list">
+            {data.alerts.map((alert) => <AlertItem key={alert.id} alert={alert} />)}
+          </ul>
+        </GroupBox>
+      )}
+      {hasFindings && (
+        <GroupBox
+          title={`${failing} issues on ${brand.domain} affect AI crawlers`}
+          caption="Checked on the live site"
+          aside={`Checked ${data.siteFindings[0].checkedAt}`}
+          flush
+        >
+          <SiteFindings findings={data.siteFindings} />
+        </GroupBox>
+      )}
     </div>
   );
 }

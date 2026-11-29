@@ -18,8 +18,8 @@ function MetricTable({ kpis }) {
           <tr key={kpi.id}>
             <th scope="row">{kpi.label}</th>
             <td className="metric-table__num metric-table__value num">
-              {kpi.value}
-              <span className="metric-table__unit">{kpi.unit}</span>
+              {kpi.value ?? '–'}
+              {kpi.value !== null && <span className="metric-table__unit">{kpi.unit}</span>}
             </td>
             <td className="metric-table__num">
               <DeltaBadge value={kpi.delta} unit={kpi.deltaUnit} trend={kpi.trend} />

@@ -14,7 +14,7 @@ import './MobileOffice.css';
 const BANNER_MS = 2800;
 
 // Phones skip the 3D room: the same places as a list of rooms, with the same mission layer.
-function MobileOffice({ app, brand, theme, palette, onPaletteChange, onToggleTheme }) {
+function MobileOffice({ app, brand, account, theme, palette, onPaletteChange, onToggleTheme }) {
   const [boards, setBoards] = useState(null);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
@@ -67,7 +67,7 @@ function MobileOffice({ app, brand, theme, palette, onPaletteChange, onToggleThe
 
   return (
     <div className="mobile-office">
-      <OfficeTopBar app={app} brand={brand} theme={theme} palette={palette} onPaletteChange={onPaletteChange} onToggleTheme={onToggleTheme} onHome={() => setOpenId(null)} />
+      <OfficeTopBar app={app} account={account} theme={theme} palette={palette} onPaletteChange={onPaletteChange} onToggleTheme={onToggleTheme} onHome={() => setOpenId(null)} />
       {objective && <MissionObjective objective={objective} onGo={() => open(objective.stationId)} />}
       <ul className="mobile-office__rooms">
         {STATIONS.map((station) => (

@@ -1,0 +1,67 @@
+.account-screen {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--space-10) var(--space-4);
+  background: var(--splash-bg);
+}
+
+.account-screen__wordmark {
+  margin: 0;
+  color: var(--hud-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.account-screen__card {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 560px);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+}
+
+.account-screen__step {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.account-screen__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.account-screen__lead {
+  margin: calc(var(--space-2) * -1) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.account-screen__aside {
+  width: min(100%, 560px);
+  color: var(--hud-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .account-screen__card {
+    padding: var(--space-6) var(--space-5);
+  }
+}

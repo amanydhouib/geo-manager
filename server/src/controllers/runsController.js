@@ -4,9 +4,10 @@ import { analyzeAnswer } from '../services/mentionService.js';
 import { askEngine, assertEngineReady, defaultEngine, engineError, engineStatus, ENGINES } from '../services/engineService.js';
 import * as store from '../services/runStore.js';
 
-function brandsOr404(brandId) {
-  const brands = trackedBrands(brandId);
-  if (!brands) throw new HttpError(404, 'brand_not_found', `No brand with id "${brandId}".`);
+// requireMember has already checked the caller belongs to this business (req.brand).
+async function brandsFor(brandId) {
+  const brands = await trackedBrands(brandId);
+  if (!brands) throw new HttpError(404, 'brand_not_found', 'No business found.');
   return brands;
 }
 
@@ -27,15 +28,14 @@ export async function listEngines(req, res) {
 
 // GET /api/brands/:brandId/runs
 export async function listRuns(req, res) {
-  brandsOr404(req.params.brandId);
-  res.json(await store.listRuns(req.params.brandId));
+  res.json(await store.listRuns(req.brand.id));
 }
 
 // POST /api/brands/:brandId/runs  — streams Server-Sent Events:
 //   start {engine, model, brands}  ->  delta {text}*  ->  done {run, analysis}  |  error {error}
 export async function createRun(req, res) {
-  const { brandId } = req.params;
-  const brands = brandsOr404(brandId);
+  const brandId = req.brand.id;
+  const brands = await brandsFor(brandId);
   const { prompt, engine } = validate(req.body);
   assertEngineReady(engine); // fails fast with a JSON 503 before the stream opens
 

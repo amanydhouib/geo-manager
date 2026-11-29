@@ -4,6 +4,7 @@
 export const site = {
   name: 'GEO Manager',
   appUrl: 'http://localhost:5173',
+  signUpUrl: 'http://localhost:5173/?mode=signup',
   email: 'hello@geomanager.example',
   city: 'Tunis',
   district: 'Les Berges du Lac',

@@ -1,8 +1,12 @@
 // GEO Manager database. Scores are probabilistic, so every run is stored and
 // aggregates (visibility, share of voice) are computed from runs, never typed in.
+//
+// Accounts: a User can belong to many Brands and a Brand can have many Users, through
+// Membership (role owner | member). Every brand route checks the membership first.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -10,11 +14,123 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique // stored lower-case
+  name         String
+  passwordHash String // scrypt, see src/lib/passwords.js
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+  sessions     Session[]
+}
+
+// The browser keeps a random token in an httpOnly cookie; only its SHA-256 is stored here.
+model Session {
+  id        String   @id // sha256(token)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// A business that works with us. "Brand" in code, "business" in the UI.
+model Brand {
+  id          String       @id @default(cuid())
+  name        String
+  shortName   String
+  domain      String // e.g. smu.tn, lower-case, no protocol
+  category    String       @default("")
+  city        String       @default("")
+  aliases     Json         @default("[]") // extra names engines use for this brand
+  verifyToken String // published as a DNS TXT record to prove ownership
+  verifiedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  invites     Invite[]
+  competitors Competitor[]
+  prompts     Prompt[]
+  actions     Action[]
+  runs        Run[]
+
+  @@index([domain])
+}
+
+model Membership {
+  userId    String
+  brandId   String
+  role      String   @default("member") // owner | member
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@id([userId, brandId])
+  @@index([brandId])
+}
+
+// A teammate invited by email who has no account yet; joins on sign-up with that email.
+model Invite {
+  id        String   @id @default(cuid())
+  brandId   String
+  email     String
+  role      String   @default("member")
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, email])
+  @@index([email])
+}
+
+model Competitor {
+  id        String   @id @default(cuid())
+  brandId   String
+  name      String
+  aliases   Json     @default("[]")
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId])
+}
+
+// A question a customer would ask an engine.
+model Prompt {
+  id        String   @id @default(cuid())
+  brandId   String
+  text      String
+  language  String   @default("en")
+  topic     String   @default("")
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId])
+}
+
+// A task from the manager.
+model Action {
+  id           String    @id @default(cuid())
+  brandId      String
+  title        String
+  why          String
+  targetMetric String    @default("visibility")
+  impact       String    @default("medium") // high | medium | low
+  effort       String    @default("M") // S | M | L
+  owner        String    @default("")
+  status       String    @default("todo") // todo | in_progress | done
+  dueDate      DateTime?
+  engines      Json      @default("[]")
+  createdAt    DateTime  @default(now())
+  doneAt       DateTime?
+  brand        Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId])
+}
+
 // One prompt asked to one engine at one time.
 model Run {
   id          String   @id @default(cuid())
   brandId     String
-  engine      String // chatgpt | gemini | perplexity | claude | ai_overviews | copilot
+  engine      String // local | claude | chatgpt | gemini | perplexity | ai_overviews | copilot
   model       String // exact model that answered
   prompt      String
   answer      String
@@ -25,6 +141,7 @@ model Run {
   mentions    Json // [{ brandId, name, position }]
   durationMs  Int
   createdAt   DateTime @default(now())
+  brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
 
   @@index([brandId, createdAt])
 }

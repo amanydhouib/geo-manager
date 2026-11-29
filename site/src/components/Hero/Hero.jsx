@@ -29,7 +29,7 @@ function Hero({ hero, site, castIds }) {
       <div className="hero__bottom wrap">
         <p className="hero__sub" data-obstacle>{hero.sub}</p>
         <div className="hero__actions" data-obstacle>
-          <a className="btn" href="#contact">{site.primaryAction}</a>
+          <a className="btn" href={site.signUpUrl}>{site.primaryAction}</a>
           <a className="btn btn--light" href={site.appUrl}>{site.secondaryAction}</a>
         </div>
       </div>

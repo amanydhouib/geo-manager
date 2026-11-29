@@ -22,10 +22,16 @@ function PromptTable({ prompts }) {
               </span>
             </td>
             <td className="prompt-table__rate">
-              <span className="prompt-table__bar" aria-hidden="true">
-                <span className={p.mentionRate < 30 ? 'prompt-table__fill prompt-table__fill--weak' : 'prompt-table__fill'} style={{ width: `${p.mentionRate}%` }} />
-              </span>
-              <span className="num">{p.mentionRate}%</span>
+              {p.mentionRate === null ? (
+                <span className="prompt-table__none">Not asked yet</span>
+              ) : (
+                <>
+                  <span className="prompt-table__bar" aria-hidden="true">
+                    <span className={p.mentionRate < 30 ? 'prompt-table__fill prompt-table__fill--weak' : 'prompt-table__fill'} style={{ width: `${p.mentionRate}%` }} />
+                  </span>
+                  <span className="num">{p.mentionRate}%</span>
+                </>
+              )}
             </td>
             <td className="prompt-table__num num">{p.position ?? '–'}</td>
           </tr>

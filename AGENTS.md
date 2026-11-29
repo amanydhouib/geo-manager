@@ -70,7 +70,7 @@ Competitors (Profound, Peec AI, Otterly, AthenaHQ, Semrush/Ahrefs AI features) m
 | 3D | **three.js**, used directly (no React wrapper: its hooks break §3.1). Scene code lives in `client/src/lib/office*.js` |
 | Backend | **Node.js + Express** (REST, JSON) |
 | Database | **PostgreSQL** with **Prisma** ORM |
-| Mock data | **`client/src/data/data.js`**: the single source of front-end data until the API is wired |
+| Data | The Express API through **`client/src/services/api.js`** (no mock data since Nov 2026; every business has its own data) |
 
 Do not add state libraries (Redux, Zustand, Jotai), data libraries (React Query, SWR), CSS frameworks or UI kits unless the user asks.
 
@@ -94,15 +94,13 @@ Do not add state libraries (Redux, Zustand, Jotai), data libraries (React Query,
 - Function components only, declared as `function Name(props) {}` with `export default Name;` at the bottom.
 - Keep a component under ~150 lines. If it grows, split it.
 
-### 3.3 Mock data: `data.js`
-- All front-end data comes from **`client/src/data/data.js`** until the backend is connected.
+### 3.3 Data: always through `services/api.js`
+- The office has **no mock data**: every screen shows the signed-in user's chosen business, loaded from Express.
 - Components **never** hard-code business data (names, numbers, lists). UI labels are fine.
-- Components don't import `data.js` directly. They go through `client/src/services/api.js`, which returns
-  data from `data.js` today (wrapped in a Promise with a small delay) and will call Express later.
-  The function names and shapes in `api.js` must match the future REST endpoints (§4), so switching to
-  the real API only changes `api.js`.
-- **Current demo brand: SMU (South Mediterranean University, smu.tn).** Facts and `siteFindings` were checked on the live site (marked `source: 'verified'` / `evidence: 'verified'` with a date). Visibility metrics are illustrative demo values until engine tracking runs; never present them as real.
-- When a new component needs data that doesn't exist yet, **add it to `data.js` first** (realistic values, the same shape the API will return), then expose it in `api.js`.
+- Components don't call `fetch` themselves. They use `client/src/services/api.js`, whose function names and shapes match the REST endpoints (§4). The session is an httpOnly cookie the browser sends by itself; client code never reads or stores tokens.
+- A new business has no runs yet: numbers are `null` and lists are empty. Every page and 3D board must handle that (show "–" or a clear next step), never crash or fake numbers.
+- SMU (smu.tn) is no longer built in. It is just an example in placeholders.
+- The public website (`site/`) still keeps its own marketing copy in `site/src/data/data.js`.
 
 ### 3.4 Data-loading pattern (use this exact shape)
 ```jsx
@@ -147,7 +145,14 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
 - REST under `/api`, JSON only. Resources follow the glossary:
   `GET /api/brands/:id/briefing`, `/visibility`, `/competitors`, `/prompts`, `/sources`, `/actions`, `/progress`;
   `POST/PATCH/DELETE` on `/prompts`, `/competitors`, `/actions/:actionId`.
-- Layering: `routes/` (URLs only) → `controllers/` (request/response) → `services/` (business logic, engine querying, scoring) → Prisma.
+- Layering: `routes/` (URLs only) → `controllers/` (request/response) → `services/` (business logic, engine querying, scoring) → Prisma (`src/db.js`).
+- **Accounts and access (Nov 2026).** Users sign up and sign in (`/api/auth/signup`, `/login`, `/logout`; `GET /api/session` returns `{ user: null }` when signed out). A user can belong to many businesses and a business to many users through `Membership` (role `owner` | `member`); people invited by email without an account get an `Invite` and join on sign-up. Rules that must never be weakened:
+  - Passwords: scrypt (`lib/passwords.js`), 10 to 128 characters; unknown email and wrong password give the same answer and take the same time.
+  - Sessions: random 256-bit token in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its SHA-256 is stored (`Session`). Sign-out deletes the row.
+  - **Every route under `/api/brands/:brandId` passes `requireMember`** (or `requireMember({ owner: true })` for team changes and verification). Not a member = **404**, so other businesses can't even be confirmed to exist. Every query is scoped by `brandId` from `req.brand`, never from the body.
+  - Writes must come from an allowed origin (`ALLOWED_ORIGINS`) with a JSON body (`middleware/security.js`); security headers on every response; sign-in and sign-up are rate-limited.
+  - Ownership proof: a DNS TXT record `geo-manager-verify=<token>` on the domain (or `_geo-manager.<domain>`); one verified business per domain. "Skip for now" is allowed unless `REQUIRE_VERIFICATION=true`.
+  - Run `node server/scripts/security-check.mjs` against a running API after touching auth or brand routes; all checks must pass.
 - Validate every request body. Return errors as `{ "error": { "code": "...", "message": "..." } }` with the right HTTP status.
 - Secrets (engine API keys, DB URL) only in `.env`, never committed. Keep `.env.example` up to date.
 - Engine querying is **asynchronous** (a queue or scheduled job), never inside a user request.
@@ -156,7 +161,7 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
   - `local` (free, default without a key): a model on this computer through Ollama's HTTP API (`OLLAMA_MODEL`, default `qwen3.5:4b`), warmed up at server start and kept loaded 30 min. Small local models invent facts, so the UI says its results are not what students actually see. Use it for development and demos, never as a real visibility claim.
   - `claude` (paid, optional): Claude through the official `@anthropic-ai/sdk` (model from `ENGINE_MODEL`, default `claude-opus-5-5`, low effort, server-side refusal fallback on). Off until `ANTHROPIC_API_KEY` is set.
   - The booth's engine picker shows only what is available; `DEFAULT_ENGINE` overrides the choice. Mention detection (`services/mentionService.js`) matches tracked brand aliases whole-word (short all-caps acronyms case-sensitively), records order of first mention, and marks a brand *recommended* when it is named in a list item or in bold. The client mirror for live highlighting is `client/src/lib/mentions.js`.
-- Storage: Prisma 6 + PostgreSQL when `DATABASE_URL` is set (`prisma/schema.prisma`, model `Run`); otherwise runs are kept in memory so a fresh checkout still works. Pin Prisma 6 until 8.x leaves release candidate.
+- Storage: Prisma 6 + PostgreSQL (`prisma/schema.prisma`: User, Session, Brand, Membership, Invite, Competitor, Prompt, Action, Run). With `DATABASE_URL` set it uses that server (`npm run db:push` once). Without it, an **embedded PostgreSQL (PGlite)** in `server/.data/` is created from `prisma/init.sql` on first start, so a fresh checkout needs nothing installed. After changing the schema run `npm run db:sql` to regenerate `init.sql`. Pin Prisma 6 (and `pglite-prisma-adapter` 0.6.x) until 8.x leaves release candidate.
 - Scores are **probabilistic**: store every run, compute aggregates from runs, and show sample size when it matters.
 
 ---
@@ -171,7 +176,7 @@ geo-manager/
 ├── client/                       # React + Vite
 │   └── src/
 │       ├── main.jsx
-│       ├── App.jsx               # session + theme; renders Office (3D) or MobileOffice (phones)
+│       ├── App.jsx               # session flow: sign in -> add business -> verify (or skip) -> that business's office
 │       ├── lib/officeLayout.js   # stations: label, title, hotspot point, camera view
 │       ├── lib/officeBuild.js    # the room and furniture, built from shapes
 │       ├── lib/officeFurniture.js # mid-century pieces: cantilever chairs, lounge chair, leather sofa, mushroom/arc lamps, flip clock, wire rack, acrylic shelf, chrome cube, ceiling fan, wavy rug, gallery wall
@@ -179,8 +184,7 @@ geo-manager/
 │       ├── lib/officeScene.js    # renderer, lights, camera flights, drag-to-look, hotspot tracking
 │       ├── lib/officePalettes.js # room colours + lights per palette (UI half in tokens.css)
 │       ├── lib/mission.js        # current objective + task-complete payoff text
-│       ├── data/data.js          # ALL mock data
-│       ├── services/api.js       # reads data.js now, fetches Express later
+│       ├── services/api.js       # every call to the Express API (session cookie sent by the browser)
 │       ├── styles/tokens.css     # colours, type, spacing, radius, shadows
 │       ├── styles/global.css
 │       ├── components/           # reusable UI, one folder per component
@@ -207,15 +211,23 @@ geo-manager/
 │       ├── components/  pages/   # HomePage, AboutPage (The GEO Gazette)
 └── server/                       # Express
     ├── src/
-    │   ├── index.js
-    │   ├── routes/runs.js
-    │   ├── controllers/runsController.js   # validation + SSE stream
-    │   ├── services/engineService.js       # Claude call (streaming)
+    │   ├── index.js                        # middleware order: headers -> JSON -> origin check -> session
+    │   ├── db.js                           # Prisma on DATABASE_URL, or embedded PostgreSQL in .data/
+    │   ├── routes/auth.js  brands.js       # URLs only; brands.js puts requireMember on every :brandId route
+    │   ├── controllers/authController.js   # sign up / in / out, session
+    │   ├── controllers/brandsController.js # create business, verify domain, team and invites
+    │   ├── controllers/officeController.js # briefing, visibility, competitors, prompts, actions
+    │   ├── controllers/runsController.js   # phone booth: validation + SSE stream
+    │   ├── services/insights.js            # computes every office number from stored runs
+    │   ├── services/starterPlan.js         # first tasks for a new business
+    │   ├── services/engineService.js       # local (Ollama) and Claude engines
     │   ├── services/mentionService.js      # who was named, in what order
-    │   ├── services/brandService.js        # tracked brands + aliases
-    │   ├── services/runStore.js            # Prisma or in-memory
-    │   └── middleware/errors.js  rateLimit.js
-    ├── prisma/schema.prisma
+    │   ├── services/brandService.js        # a business and its competitors' aliases
+    │   ├── services/runStore.js            # saves runs
+    │   ├── lib/passwords.js  tokens.js  cookies.js  validate.js
+    │   └── middleware/auth.js  security.js  errors.js  rateLimit.js
+    ├── prisma/schema.prisma  init.sql
+    ├── scripts/security-check.mjs          # end-to-end access tests (run against a live API)
     └── .env.example
 ```
 
