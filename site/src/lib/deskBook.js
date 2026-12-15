@@ -1,7 +1,8 @@
 // The process book: a leather planner whose cover and leaves turn around the spine (the z axis
 // through the book's origin). Each leaf is a bendable strip, so a turning page curls a little.
 import * as THREE from 'three';
-import { drawCover, drawStepPage, drawEvidencePage } from './deskPages';
+import { drawCover } from './deskPages';
+import { drawStepPage, drawEvidencePage } from './diaryPages';
 
 export const PAGE = { w: 0.42, h: 0.59 };
 const COVER = { w: 0.44, h: 0.61 };

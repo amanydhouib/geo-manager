@@ -22,31 +22,37 @@ export const hero = {
 };
 
 // The manager's desk: the home page's 3D story (lamp intro, desk, process book).
-// Each page has its agent drawn as a cut-paper figure (agent), a fallback doodle and the manager's aside.
+// Each page is a diary collage: the aside on a sticky note, a label-maker strip, a rubber stamp and a
+// Polaroid with doodles (collage); the evidence page has a cut-out object turned into a character.
 export const desk = {
   note: ['Monday, 8:00', 'Your AI briefing', 'is ready.'],
   bookCover: { title: 'Process Book', subtitle: 'How a week with GEO Manager works' },
   processIntro: { heading: 'How a week works, in five pages', text: 'Every Monday follows the same five steps. Scroll to turn the pages.' },
   pages: [
     {
-      id: 'ask', number: '01', title: 'We ask', text: 'Every week we put the questions real students ask to six AI engines, several times each.', doodle: 'bubble', agent: 'pip', aside: 'Ask in French too! Half the students do.',
-      evidence: { kind: 'questions', title: 'This week’s questions', items: ['Best business school in Tunisia?', 'Accredited MBA in Tunisia?', 'Study engineering in English, Tunis?', 'Meilleure université privée en Tunisie ?'] },
+      id: 'ask', day: 'Sunday night', number: '01', title: 'We ask', text: 'Every week we put the questions real students ask to six AI engines, several times each.', doodle: 'bubble', agent: 'pip', aside: 'Ask in French too! Half the students do.',
+      collage: { paper: 'lavender', label: 'SIX AI ENGINES', stamp: 'ASKED', photo: { name: 'office-night', caption: 'the office, 2am', crop: [0.1, 0, 0.8, 0.78], scribble: '?!' } },
+      evidence: { character: { cutout: 'cd-player', says: 'hmm…' }, kind: 'questions', title: 'This week’s questions', items: ['Best business school in Tunisia?', 'Accredited MBA in Tunisia?', 'Study engineering in English, Tunis?', 'Meilleure université privée en Tunisie ?'] },
     },
     {
-      id: 'read', number: '02', title: 'We read', text: 'We read every answer and note who is named, in what order and in what tone.', doodle: 'eye', agent: 'zuzu', aside: 'Second again. ESPRIT keeps going first.',
-      evidence: { kind: 'answer', title: 'Answer #214 · Perplexity', lines: ['1. ESPRIT, strong in engineering.', '2. SMU, AACSB-accredited business school.', '3. Tunis Business School, public option.'], tally: 'Named in 41% of answers' },
+      id: 'read', day: 'Sunday, late', number: '02', title: 'We read', text: 'We read every answer and note who is named, in what order and in what tone.', doodle: 'eye', agent: 'zuzu', aside: 'Second again. ESPRIT keeps going first.',
+      collage: { paper: 'butter', label: 'WHO · ORDER · TONE', stamp: 'READ', photo: { name: 'office-booth', caption: 'the phone booth', crop: [0.1, 0, 0.8, 0.8], scribble: 'ring ring' } },
+      evidence: { character: { cutout: 'rack-wire', says: 'who’s first?' }, kind: 'answer', title: 'Answer #214 · Perplexity', lines: ['1. ESPRIT, strong in engineering.', '2. SMU, AACSB-accredited business school.', '3. Tunis Business School, public option.'], tally: 'Named in 41% of answers' },
     },
     {
-      id: 'brief', number: '03', title: 'We brief', text: 'On Monday you get one memo: what changed, why, and what matters most this week.', doodle: 'mug', agent: 'maestro', aside: 'One page. Coffee first.',
-      evidence: { kind: 'memo', title: 'Memo · Week of Nov 10', lines: ['You gained ground on ChatGPT.', 'French answers are where you lose students.', 'Three fixes will do the most this week.'] },
+      id: 'brief', day: 'Monday, 8:00', number: '03', title: 'We brief', text: 'On Monday you get one memo: what changed, why, and what matters most this week.', doodle: 'mug', agent: 'maestro', aside: 'One page. Coffee first.',
+      collage: { paper: 'mint', label: 'ONE MEMO', stamp: 'BRIEFED', photo: { name: 'lamp-mushroom', backdrop: '#2b2e4a', caption: 'monday, 8:00', scribble: 'on!' } },
+      evidence: { character: { cutout: 'cube-chrome', says: 'got it' }, kind: 'memo', title: 'Memo · Week of Nov 10', lines: ['You gained ground on ChatGPT.', 'French answers are where you lose students.', 'Three fixes will do the most this week.'] },
     },
     {
-      id: 'act', number: '04', title: 'You act', text: 'Three tasks, each with an owner, an impact and a due date. Nothing more.', doodle: 'star', agent: 'bea', aside: 'Small tasks. Done by Friday.',
-      evidence: { kind: 'tasks', title: 'This week', items: [{ id: 't1', label: 'Fix robots.txt', owner: 'Web team', done: true }, { id: 't2', label: 'French admissions page', owner: 'Content', done: false }, { id: 't3', label: 'School schema markup', owner: 'Web team', done: false }] },
+      id: 'act', day: 'Wednesday', number: '04', title: 'You act', text: 'Three tasks, each with an owner, an impact and a due date. Nothing more.', doodle: 'star', agent: 'bea', aside: 'Small tasks. Done by Friday.',
+      collage: { paper: 'pink', label: 'OWNER · IMPACT · DUE', stamp: 'TO DO', photo: { name: 'plant', backdrop: '#ffd9ec', caption: 'still alive!', scribble: 'water me' } },
+      evidence: { character: { cutout: 'chair-cantilever', says: 'on it!' }, kind: 'tasks', title: 'This week', items: [{ id: 't1', label: 'Fix robots.txt', owner: 'Web team', done: true }, { id: 't2', label: 'French admissions page', owner: 'Content', done: false }, { id: 't3', label: 'School schema markup', owner: 'Web team', done: false }] },
     },
     {
-      id: 'track', number: '05', title: 'We track', text: 'When a task is done, we watch the score it was meant to move, and tell you if it worked.', doodle: 'smile', agent: 'orbit', aside: 'It worked! +7 since we started.',
-      evidence: { kind: 'chart', title: 'Visibility score', points: [34, 33, 35, 36, 35, 37, 38, 38, 41], stamp: 'Working' },
+      id: 'track', day: 'Friday', number: '05', title: 'We track', text: 'When a task is done, we watch the score it was meant to move, and tell you if it worked.', doodle: 'smile', agent: 'orbit', aside: 'It worked! +7 since we started.',
+      collage: { paper: 'sky', label: 'SCORE WATCHED', stamp: 'IT WORKED', photo: { name: 'chair-lounge', backdrop: '#d9ecff', caption: 'friday, finally', scribble: 'zzz' } },
+      evidence: { character: { cutout: 'shelf-acrylic', says: '+7!' }, kind: 'chart', title: 'Visibility score', points: [34, 33, 35, 36, 35, 37, 38, 38, 41], stamp: 'Working' },
     },
   ],
 };

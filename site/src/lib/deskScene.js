@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { buildDesk } from './deskBuild';
 import { setBookState, PAGE } from './deskBook';
+import { loadDiaryArt } from './diaryArt';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t) => t * t * (3 - 2 * t);
@@ -12,8 +13,10 @@ const span = (p, a, b) => clamp((p - a) / (b - a));
 // Scroll timeline (fractions of the whole story).
 export const STORY = { heroEnd: 0.1, approachEnd: 0.28, coverEnd: 0.4, diveEnd: 0.48, turnsEnd: 0.94 };
 
+const LATIN = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '’“”→é';
+
 export async function loadDeskFonts() {
-  if (!document.fonts) return;
+  if (!document.fonts) { await loadDiaryArt(); return; }
   await Promise.all([
     document.fonts.load('700 76px "Caveat"'),
     document.fonts.load('500 50px "Caveat"'),
@@ -22,7 +25,12 @@ export async function loadDeskFonts() {
     document.fonts.load('400 34px "Inter"'),
     document.fonts.load('76px "Limelight"'),
     document.fonts.load('700 40px "Old Standard TT"'),
+    // Google splits this font into many subsets: ask for every Latin character the pages use.
+    document.fonts.load('60px "Nanum Pen Script"', LATIN),
+    document.fonts.load('32px "Special Elite"', LATIN),
+    document.fonts.load('32px "Anton"', LATIN),
   ]).catch(() => {});
+  await loadDiaryArt();
 }
 
 export function createDeskScene(host, content, { reduced, onPage, onLit }) {
