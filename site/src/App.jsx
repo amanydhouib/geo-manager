@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getSite } from './services/api';
 import SiteNav from './components/SiteNav/SiteNav';
 import SiteFooter from './components/SiteFooter/SiteFooter';
+import NewsletterPigeon from './components/NewsletterPigeon/NewsletterPigeon';
 import LoadingState from './components/LoadingState/LoadingState';
 import ErrorState from './components/ErrorState/ErrorState';
 import HomePage from './pages/HomePage/HomePage';
@@ -55,6 +56,7 @@ function App() {
             {page === 'about' ? <AboutPage /> : <HomePage site={site} />}
           </main>
           <SiteFooter site={site} onNavigate={navigate} />
+          <NewsletterPigeon copy={site.newsletter} />
         </>
       )}
     </>

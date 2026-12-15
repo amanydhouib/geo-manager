@@ -9,7 +9,8 @@ import './DeskStory.css';
 gsap.registerPlugin(ScrollTrigger);
 
 // The home page's opening: a dark desk, a lamp that switches on, then the scroll carries the
-// camera to the process book, opens it and turns its five pages. One sticky canvas, no cuts.
+// camera to the process book, opens it and turns its five pages, then slides down the desk to the
+// folders. One sticky canvas, no cuts.
 function DeskStory({ hero, desk, site }) {
   const [section, setSection] = useState(null);
   const [host, setHost] = useState(null);
@@ -70,7 +71,9 @@ function DeskStory({ hero, desk, site }) {
           <h2 className="desk-story__intro-title">{desk.processIntro.heading}</h2>
           <p className="desk-story__intro-text">{desk.processIntro.text}</p>
         </div>
-        <DeskPageCaption pages={desk.pages} page={page} />
+        <div className="desk-story__captions">
+          <DeskPageCaption pages={desk.pages} page={page} />
+        </div>
         <p className="desk-story__hint" aria-hidden="true">Scroll to open the book</p>
       </div>
       <ol className="sr-only">

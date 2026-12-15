@@ -11,7 +11,9 @@ const ease = (t) => t * t * (3 - 2 * t);
 const span = (p, a, b) => clamp((p - a) / (b - a));
 
 // Scroll timeline (fractions of the whole story).
-export const STORY = { heroEnd: 0.1, approachEnd: 0.28, coverEnd: 0.4, diveEnd: 0.48, turnsEnd: 0.94 };
+// slideStart..1: the camera slides down the desk, the book leaves the frame and the folders section
+// (pulled up over the last screen of the track) rises on the same walnut.
+export const STORY = { heroEnd: 0.1, approachEnd: 0.28, coverEnd: 0.4, diveEnd: 0.48, turnsEnd: 0.86, slideStart: 0.885 };
 
 const LATIN = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '’“”→é';
 
@@ -98,7 +100,8 @@ export function createDeskScene(host, content, { reduced, onPage, onLit }) {
       { p: STORY.approachEnd, pos: new THREE.Vector3(c.x, 0.95, c.z + 1.0), target: new THREE.Vector3(c.x - 0.05, 0, c.z) },
       { p: STORY.coverEnd, pos: new THREE.Vector3(focusX, h * 1.2, c.z + 0.42), target: new THREE.Vector3(focusX, 0, c.z) },
       { p: STORY.diveEnd, pos: new THREE.Vector3(focusX, h, c.z + 0.1), target: new THREE.Vector3(focusX, 0.03, c.z - 0.01) },
-      { p: 1, pos: new THREE.Vector3(focusX, h, c.z + 0.1), target: new THREE.Vector3(focusX, 0.03, c.z - 0.01) },
+      { p: STORY.slideStart, pos: new THREE.Vector3(focusX, h, c.z + 0.1), target: new THREE.Vector3(focusX, 0.03, c.z - 0.01) },
+      { p: 1, pos: new THREE.Vector3(focusX, h * 0.92, c.z + 0.95), target: new THREE.Vector3(focusX, 0, c.z + 0.84) },
     ];
   }
 

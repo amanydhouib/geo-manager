@@ -76,7 +76,8 @@ export function drawWood() {
       ctx.lineWidth = 1 + (i % 4);
       ctx.beginPath();
       ctx.moveTo(0, y);
-      for (let x = 0; x <= w; x += 64) ctx.lineTo(x, y + Math.sin(x / 140 + i) * 6);
+      // One whole wave across the width, so the texture tiles without a seam.
+      for (let x = 0; x <= w; x += 64) ctx.lineTo(x, y + Math.sin((x / w) * Math.PI * 2 + i) * 6);
       ctx.stroke();
     }
   });

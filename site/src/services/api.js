@@ -23,3 +23,10 @@ export function getHome() {
 export function getAbout() {
   return mock({ gazette, cast });
 }
+
+// POST /api/newsletter. Mock today: checks the address and stores nothing.
+export function subscribeNewsletter(email) {
+  const clean = String(email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return Promise.reject(new Error('invalid_email'));
+  return mock({ ok: true });
+}

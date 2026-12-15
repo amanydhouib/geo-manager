@@ -1,3 +1,10 @@
+/* Amny: the client's own handwriting font (public/fonts/), for a few short handwritten notes only. */
+@font-face {
+  font-family: 'Amny';
+  src: url('/fonts/amnyfont.ttf') format('truetype');
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {

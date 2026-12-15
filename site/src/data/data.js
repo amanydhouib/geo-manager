@@ -11,6 +11,21 @@ export const site = {
   timeZone: 'Africa/Tunis',
   primaryAction: 'Get your first briefing',
   secondaryAction: 'Try the office',
+  // The pigeon pop-up (NewsletterPigeon): flies in once, past the middle of the page.
+  // The heading is in Amny, which has no accents or curly quotes: keep it plain ASCII.
+  newsletter: {
+    heading: ['Hey, get the', 'Monday memo'],
+    placeholder: 'your email',
+    label: 'Your email',
+    send: 'Send',
+    sending: 'Sending',
+    small: 'one email a week. only what changed.',
+    thanks: ['Noted.', 'See you Monday'],
+    invalid: 'check that email once more.',
+    close: 'Close it',
+    image: '/stickers/pigeon.webp',
+    imageAlt: 'A grey pigeon in a green hat holding a card',
+  },
 };
 
 export const hero = {
@@ -65,7 +80,7 @@ export const folders = {
   heading: 'Seven rooms. One manager.',
   text: 'Every room answers one question. Each folder holds what that room found in the SMU sample office. Open one to walk into the room.',
   hint: 'pick a file',
-  note: 'start with the briefing. it’s open already',
+  note: 'start with the briefing. it is open already',
   open: 'briefing',
   sample: 'Sample',
   pause: 'Pause the floating',

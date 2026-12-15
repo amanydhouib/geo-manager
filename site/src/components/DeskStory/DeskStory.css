@@ -68,6 +68,11 @@
   opacity: clamp(0, (0.06 - var(--p)) * 20, 1);
 }
 
+/* The page captions leave as the camera slides down the desk (STORY.slideStart). */
+.desk-story__captions {
+  opacity: clamp(0, (0.89 - var(--p)) * 25, 1);
+}
+
 /* Without WebGL: keep the words, drop the stage height. */
 .desk-story--flat {
   height: auto;

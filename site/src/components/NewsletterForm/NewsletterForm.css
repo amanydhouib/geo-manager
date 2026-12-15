@@ -1,0 +1,91 @@
+/* Hand-lettered card: Amny in capitals, sized from the card (cqw = the pigeon's width). */
+.newsletter-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+  width: 100%;
+  color: var(--ink);
+  text-align: center;
+}
+
+.newsletter-form__title {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-amny);
+  font-size: 4.6cqw;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.05em currentColor;
+}
+
+.newsletter-form__row {
+  display: flex;
+  gap: 1.4cqw;
+  width: 100%;
+}
+
+.newsletter-form__input {
+  flex: 1;
+  min-width: 0;
+  height: 5.6cqw;
+  min-height: 34px;
+  padding: 0 2cqw;
+  border: 0;
+  border-radius: 0;
+  background: var(--newsprint);
+  color: var(--ink);
+  font: 400 max(3cqw, 16px) var(--font-amny);
+  letter-spacing: 0.06em;
+}
+
+.newsletter-form__input::placeholder {
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.newsletter-form__input:focus-visible,
+.newsletter-form__send:focus-visible {
+  outline: 2px solid var(--lavender-deep);
+  outline-offset: 2px;
+}
+
+.newsletter-form__input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--tomato);
+}
+
+.newsletter-form__send {
+  min-height: 34px;
+  padding: 0 3cqw;
+  border: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font: 400 max(3cqw, 15px) var(--font-amny);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.03em currentColor;
+  cursor: pointer;
+  transition: filter var(--duration) var(--ease);
+}
+
+.newsletter-form__send:hover {
+  filter: brightness(0.92);
+}
+
+.newsletter-form__send:disabled {
+  cursor: progress;
+}
+
+.newsletter-form__small {
+  font-family: var(--font-amny);
+  font-size: max(2.1cqw, 11px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.03em currentColor;
+}
+
+.newsletter-form__small[role='alert'] {
+  color: var(--tomato);
+}

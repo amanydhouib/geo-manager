@@ -130,8 +130,9 @@ function flat(w, d, map, y = 0.0015) {
 export function buildDesk(content) {
   const root = new THREE.Group();
 
-  const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 1.8), new THREE.MeshStandardMaterial({ map: drawWood(), roughness: 0.55 }));
-  top.position.set(0.3, -0.04, 0);
+  // Deep enough at the front for the camera to slide down the desk to the folders.
+  const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 2.6), new THREE.MeshStandardMaterial({ map: drawWood(), roughness: 0.55 }));
+  top.position.set(0.3, -0.04, 0.4);
   top.receiveShadow = true;
   root.add(top);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), new THREE.MeshStandardMaterial({ color: '#1a1c24', roughness: 1 }));
