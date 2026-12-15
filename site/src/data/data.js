@@ -57,19 +57,27 @@ export const desk = {
   ],
 };
 
-// The seven rooms of the office as folders, each with a cut-out object and an agent peeking out.
-// Stickers are cut from the client's licensed reference boards (public/stickers/).
+// The seven rooms of the office as case files floating over the night desk. Each file holds one
+// fact from the SMU sample office (server/src/services/sampleOffice.js), always tagged "Sample".
+// photo = a cut-out from the client's licensed boards (public/stickers/) or an office render.
 export const folders = {
+  eyebrow: 'The office',
   heading: 'Seven rooms. One manager.',
-  text: 'Every room in the office answers one question. Open a folder to walk straight into that room.',
+  text: 'Every room answers one question. Each folder holds what that room found in the SMU sample office. Open one to walk into the room.',
+  hint: 'pick a file',
+  note: 'start with the briefing. it’s open already',
+  open: 'briefing',
+  sample: 'Sample',
+  pause: 'Pause the floating',
+  play: 'Let them float',
   items: [
-    { id: 'briefing', label: 'Briefing', note: 'The Monday memo', color: 'lavender', sticker: 'lamp-mushroom', agent: 'maestro' },
-    { id: 'actions', label: 'Action plan', note: 'Who does what, by when', color: 'butter', sticker: 'shelf-acrylic', agent: 'bea' },
-    { id: 'visibility', label: 'Visibility', note: 'Your score, per engine', color: 'sky', sticker: 'cd-player', agent: 'orbit' },
-    { id: 'sources', label: 'Sources', note: 'What the engines read', color: 'mint', sticker: 'rack-wire', agent: 'zuzu' },
-    { id: 'progress', label: 'Progress', note: 'Did it work?', color: 'pink', sticker: 'plant', agent: null },
-    { id: 'prompts', label: 'Phone booth', note: 'Ask an engine, live', color: 'tomato', sticker: 'chair-cantilever', agent: 'pip' },
-    { id: 'competitors', label: 'Competitors', note: 'Who took your place', color: 'paper', sticker: 'chair-lounge', agent: null },
+    { id: 'briefing', label: 'Briefing', question: 'What changed this week?', action: 'Open the briefing', color: 'lavender', photo: '/stickers/lamp-mushroom.png', caption: 'lamp on', big: '36', fact: 'answers read this week, from six engines.', mark: 'six engines' },
+    { id: 'actions', label: 'Action plan', question: 'Who does what, by when?', action: 'Open the plan', color: 'butter', photo: '/stickers/shelf-acrylic.png', caption: 'the shelf', big: '3 / 8', fact: 'tasks done, 2 in progress.', mark: '2 in progress' },
+    { id: 'visibility', label: 'Visibility', question: 'How often are we named?', action: 'Open visibility', color: 'sky', photo: '/stickers/cd-player.png', caption: 'on repeat', big: '288', fact: 'answers over 8 weeks, each one scored.', mark: 'each one scored' },
+    { id: 'sources', label: 'Sources', question: 'What do the engines read?', action: 'Open sources', color: 'mint', photo: '/stickers/rack-wire.png', caption: 'reading list', big: '6', fact: 'engines, every site they cite listed.', mark: 'every site' },
+    { id: 'progress', label: 'Progress', question: 'Did it work?', action: 'Open progress', color: 'pink', photo: '/stickers/plant.png', caption: 'growing', big: '3', fact: 'finished tasks, each checked 14 days later.', mark: '14 days later' },
+    { id: 'prompts', label: 'Phone booth', question: 'Ask an engine, live', action: 'Open the booth', color: 'tomato', photo: '/office-booth-night.jpg', cover: true, caption: 'ring ring', big: '8', fact: 'questions tracked, 2 in French.', mark: '2 in French' },
+    { id: 'competitors', label: 'Competitors', question: 'Who took our place?', action: 'Open competitors', color: 'paper', photo: '/stickers/chair-lounge.png', caption: 'their seat?', big: '5', fact: 'schools compared, question by question.', mark: 'question by question' },
   ],
 };
 

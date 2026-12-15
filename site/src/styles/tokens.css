@@ -36,6 +36,23 @@
   --desk-text-soft: #a9a8b8;
   --desk-glass: rgba(20, 22, 28, 0.72);
   --desk-rule: rgba(236, 235, 242, 0.16);
+  --desk-wood: #3b2418;
+  --desk-wood-mid: #2a170f;
+  --desk-wood-deep: #1c0f0a;
+  --desk-lamp: rgba(255, 214, 150, 0.3);
+
+  /* Stationery on the desk (folders, sticky notes): the diary's pieces in CSS */
+  --label-tape: #1d1d1f;
+  --label-ink: #f4f4f0;
+  --sticky: #ffe873;
+  --gel-pink: #c81f7c;
+  --pen-ink: #141a4a;
+  --sheet: #fbfaf6;
+  --sheet-rule: rgba(96, 150, 214, 0.28);
+  --clip: #c9cbd2;
+  --font-diary: 'Nanum Pen Script', 'Caveat', cursive;
+  --font-typed: 'Special Elite', ui-monospace, monospace;
+  --font-label: 'Anton', Impact, sans-serif;
   --font-type: ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
   --font-hand: 'Caveat', 'Comic Sans MS', cursive;
 
