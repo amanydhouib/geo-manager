@@ -4,7 +4,7 @@ function formatTime(iso) {
   return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-// Recent calls, newest first, with the result of each. Answers from a sample office are tagged.
+// Recent calls, newest first, with the result of each. Sample answers and demo-hint calls are tagged.
 function RunHistory({ runs }) {
   return (
     <ul className="run-history">
@@ -13,6 +13,7 @@ function RunHistory({ runs }) {
           <span className={`run-history__light run-history__light--${run.mentioned ? (run.position === 1 ? 'win' : 'ok') : 'miss'}`} aria-hidden="true" />
           <span className="run-history__prompt">
             {run.model === 'sample data' && <span className="run-history__sample">Sample</span>}
+            {run.model.endsWith('demo hint') && <span className="run-history__sample">Demo hint</span>}
             {run.prompt}
           </span>
           <span className="run-history__result num">{run.mentioned ? `#${run.position}` : 'Not named'}</span>

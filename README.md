@@ -61,7 +61,7 @@ Stop with **Ctrl+C**. On Windows you can also double-click `start-geo-manager.ba
 ### First visit
 
 1. The office shows the **login page**; press *Create an account* for the **sign-up page** (or open http://localhost:5173/?mode=signup). Keep **Remember me** ticked to skip the login next time.
-   Just showing it around? Press **Skip for now** under the card: you land, as a guest with no email or password, in the **SMU sample office** (South Mediterranean University, Tunis): eight weeks of sample answers from six engines, five competitors, eight prompts and a task history, so every station has something to show. It is labelled *Sample data* everywhere; calls you make in the phone booth are real.
+   Just showing it around? Press **Sign in as SMU (demo)** under the card: you land, as a guest with no email or password, in the **SMU sample office** (South Mediterranean University, Tunis): eight weeks of sample answers from six engines, five competitors, eight prompts and a task history, so every station has something to show. It is labelled *Sample data* everywhere; calls you make in the phone booth are real. The guest lasts for that browser session, so the next time you open the browser you start at the login page again.
    Keep it later from the account menu (*Keep this office: add an email*); logging out of a guest deletes it.
 2. **Add your business**: name, website, competitors, the questions customers ask AI (or press *Open the SMU sample office*, or *fill in the example*).
 3. **Prove you own the domain** with a DNS TXT record and press Check, or press **Skip for now** for local testing.

@@ -131,7 +131,7 @@ expect('remember must be true or false', r.status, 400);
 const g = jar();
 r = await g.req('POST', '/auth/guest', {});
 expect('skip for now starts a guest', r.status === 201 && r.json?.user?.guest === true, true);
-expect('guest is remembered on this device', /Max-Age=\d{4,}/.test(r.setCookie[0] || ''), true);
+expect('guest lasts for this browser session only', /Max-Age/.test(r.setCookie[0] || ''), false);
 r = await g.req('POST', '/brands', { name: 'Guest Demo Shop', domain: 'guest-demo.example' });
 const G = r.json?.id;
 expect('guest opens an office', r.status, 201);

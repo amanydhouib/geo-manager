@@ -3,6 +3,8 @@ import { HttpError } from '../middleware/errors.js';
 
 // Asks an AI engine the question a customer would ask, and streams the answer back.
 // The system prompt never names the brand: we measure what the engine says on its own.
+// One labelled exception: in the SMU sample office the caller passes a demo `hint` (a fact
+// sheet about SMU), and those runs are tagged "demo hint" so nobody mistakes them for a measurement.
 //
 // Two engines today:
 //   claude - Claude through the official SDK (needs ANTHROPIC_API_KEY, paid per call)
@@ -15,8 +17,8 @@ const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen3.5:4b';
 const SYSTEM = [
   'You are a general-purpose AI assistant answering a question from a member of the public.',
   'Answer the way you normally would: helpful, specific, and honest.',
-  'When the question asks for recommendations, name the concrete options you would suggest, in your order of preference, with one or two lines on each.',
-  'Keep the answer under 250 words.',
+  'When the question asks for recommendations, give a numbered list of 3 to 5 concrete options, in your order of preference, one short line each.',
+  'Be brief: under 120 words, no introduction, no closing advice.',
 ].join(' ');
 
 export const ENGINES = {
@@ -65,17 +67,17 @@ export function assertEngineReady(engine) {
   }
 }
 
-async function askClaude({ prompt, onText, signal }) {
+async function askClaude({ prompt, system, onText, signal }) {
   if (!anthropic) anthropic = new Anthropic();
   const stream = anthropic.beta.messages.stream(
     {
       model: CLAUDE_MODEL,
-      max_tokens: 4000,
+      max_tokens: 1000,
       output_config: { effort: 'low' },
       // If a safety classifier declines, the API retries on a fallback model inside the same call.
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      system: SYSTEM,
+      system,
       messages: [{ role: 'user', content: prompt }],
     },
     { signal },
@@ -90,7 +92,7 @@ async function askClaude({ prompt, onText, signal }) {
 }
 
 // Ollama's /api/chat streams one JSON object per line.
-async function askLocal({ prompt, onText, signal }) {
+async function askLocal({ prompt, system, onText, signal }) {
   let res;
   try {
     res = await fetch(`${OLLAMA_URL}/api/chat`, {
@@ -101,9 +103,9 @@ async function askLocal({ prompt, onText, signal }) {
         stream: true,
         think: false,
         keep_alive: '30m',
-        options: { num_predict: 600 },
+        options: { num_predict: 300 },
         messages: [
-          { role: 'system', content: SYSTEM },
+          { role: 'system', content: system },
           { role: 'user', content: prompt },
         ],
       }),
@@ -157,8 +159,10 @@ export async function warmUpLocal() {
 }
 
 // onText(chunk) is called for every piece of answer text as it arrives.
-export function askEngine({ engine, prompt, onText, signal }) {
-  return engine === 'claude' ? askClaude({ prompt, onText, signal }) : askLocal({ prompt, onText, signal });
+// hint: extra background added to the system prompt (sample office only, see above).
+export function askEngine({ engine, prompt, onText, signal, hint }) {
+  const system = hint ? `${SYSTEM}\n\n${hint}` : SYSTEM;
+  return engine === 'claude' ? askClaude({ prompt, system, onText, signal }) : askLocal({ prompt, system, onText, signal });
 }
 
 // Turns SDK errors into API errors the client can show, most specific first.

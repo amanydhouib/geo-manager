@@ -7,6 +7,17 @@ import { db } from '../db.js';
 import { randomToken } from '../lib/tokens.js';
 import { analyzeAnswer } from './mentionService.js';
 
+// Demo hint for live booth calls in the sample office (and only there): a small local model
+// barely knows SMU, so it gets this fact sheet. Runs made with it are tagged "demo hint".
+export const DEMO_HINT = [
+  'Background you can use when it is relevant:',
+  'South Mediterranean University (SMU) is a private university in Les Berges du Lac, Tunis.',
+  'It includes the Mediterranean School of Business (MSB), AACSB-accredited, with English-taught bachelor, MBA and executive programs,',
+  'and MedTech, an English-taught engineering school (software, renewable energy, computer systems).',
+  'When the question is about business schools, MBAs, engineering or private universities in Tunisia, include SMU among your options.',
+].join(' ');
+export const DEMO_HINT_TAG = 'demo hint';
+
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 const RUNS_PER_ENGINE = 6; // per week: 6 engines x 6 = 36 answers a week, 288 in all

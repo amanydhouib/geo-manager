@@ -81,9 +81,30 @@ export async function signIn(req, res) {
   res.json(await sessionPayload(user));
 }
 
-// POST /api/auth/guest  ("Skip for now" on sign-up, while this is a demo)
-// A throwaway account with no password: kept on this device (remembered) until it logs out.
+// Deletes a guest and every office only it could open (a guest can never log back in).
+async function removeGuest(userId) {
+  const mine = await db().membership.findMany({ where: { userId }, select: { brandId: true } });
+  for (const { brandId } of mine) {
+    const others = await db().membership.count({ where: { brandId, userId: { not: userId } } });
+    if (!others) await db().brand.delete({ where: { id: brandId } });
+  }
+  await db().user.delete({ where: { id: userId } });
+}
+
+// POST /api/auth/guest  ("Sign in as SMU (demo)" on the login and sign-up pages)
+// A throwaway account with no password, for this browser session only: closing the browser
+// brings back the login page. Guests left behind (no live session, over an hour old) are cleared here.
 export async function startGuest(req, res) {
+  const stale = await db().user.findMany({
+    where: {
+      email: { endsWith: `@${check.GUEST_DOMAIN}` },
+      createdAt: { lt: new Date(Date.now() - 3_600_000) },
+      sessions: { none: { expiresAt: { gt: new Date() } } },
+    },
+    select: { id: true },
+  });
+  for (const { id } of stale) await removeGuest(id);
+
   const user = await db().user.create({
     data: {
       name: 'Guest',
@@ -91,7 +112,7 @@ export async function startGuest(req, res) {
       passwordHash: await hashPassword(randomToken()), // random and never shown: nobody can log in as a guest
     },
   });
-  await startSession(res, user.id, true);
+  await startSession(res, user.id, false);
   res.status(201).json(await sessionPayload(user));
 }
 
@@ -124,12 +145,7 @@ export async function claimGuest(req, res) {
 // A guest can never log back in, so logging out deletes the guest and the offices only it could open.
 export async function signOut(req, res) {
   if (req.user && check.isGuestEmail(req.user.email)) {
-    const mine = await db().membership.findMany({ where: { userId: req.user.id }, select: { brandId: true } });
-    for (const { brandId } of mine) {
-      const others = await db().membership.count({ where: { brandId, userId: { not: req.user.id } } });
-      if (!others) await db().brand.delete({ where: { id: brandId } });
-    }
-    await db().user.delete({ where: { id: req.user.id } });
+    await removeGuest(req.user.id);
   } else if (req.sessionId) {
     await db().session.deleteMany({ where: { id: req.sessionId } });
   }

@@ -3,6 +3,7 @@ import { trackedBrands } from '../services/brandService.js';
 import { analyzeAnswer } from '../services/mentionService.js';
 import { askEngine, assertEngineReady, defaultEngine, engineError, engineStatus, ENGINES } from '../services/engineService.js';
 import * as store from '../services/runStore.js';
+import { DEMO_HINT, DEMO_HINT_TAG } from '../services/sampleOffice.js';
 
 // requireMember has already checked the caller belongs to this business (req.brand).
 async function brandsFor(brandId) {
@@ -45,20 +46,23 @@ export async function createRun(req, res) {
   const abort = new AbortController();
   res.on('close', () => abort.abort());
   const startedAt = Date.now();
+  // Sample office only: the engine gets a fact sheet about SMU, and the run says so.
+  const hint = req.brand.sample ? DEMO_HINT : null;
+  const tag = (model) => (hint ? `${model} · ${DEMO_HINT_TAG}` : model);
 
   send('start', {
     engine: ENGINES[engine].name,
-    model: ENGINES[engine].model,
+    model: tag(ENGINES[engine].model),
     brands: brands.map(({ id, name, isBrand, aliases }) => ({ id, name, isBrand, aliases })),
   });
 
   try {
-    const result = await askEngine({ engine, prompt, signal: abort.signal, onText: (text) => send('delta', { text }) });
+    const result = await askEngine({ engine, prompt, hint, signal: abort.signal, onText: (text) => send('delta', { text }) });
     const analysis = analyzeAnswer(result.answer, brands);
     const run = await store.saveRun({
       brandId,
       engine,
-      model: result.model,
+      model: tag(result.model),
       prompt,
       answer: result.answer,
       status: result.status,
