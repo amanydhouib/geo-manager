@@ -1,3 +1,5 @@
+// The website's frame: loads the site settings from the API, then shows the nav, the page
+// (Home or About), the footer and the newsletter pigeon.
 import { useState, useEffect } from 'react';
 import { getSite } from './services/api';
 import SiteNav from './components/SiteNav/SiteNav';

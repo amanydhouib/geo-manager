@@ -10,11 +10,14 @@ import RunVerdict from '../../components/RunVerdict/RunVerdict';
 import RunHistory from '../../components/RunHistory/RunHistory';
 import PromptTable from '../../components/PromptTable/PromptTable';
 import PromptAdder from '../../components/PromptAdder/PromptAdder';
+import WeeklyCheck from '../../components/WeeklyCheck/WeeklyCheck';
 import './PromptsPage.css';
 
 const IDLE = { status: 'idle', text: '', brands: [], engine: '', model: '', analysis: null, run: null, error: null, controller: null };
 
 // The phone booth: call an AI engine live, watch the answer arrive, see if the brand was named.
+// Below the call: the weekly check (every question to every engine), the call history and
+// the tracked prompts. All data comes from the API through services/api.js.
 function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {} }) {
   const [prompts, setPrompts] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +28,7 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
   const [call, setCall] = useState(IDLE);
   const [engines, setEngines] = useState([]);
   const [engineId, setEngineId] = useState(null);
+  const [reload, setReload] = useState(0); // bumped when a weekly check finishes
 
   useEffect(() => {
     let active = true;
@@ -45,6 +49,15 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
       .catch(() => { if (active) setEngines([]); });
     return () => { active = false; };
   }, [brand.id]);
+
+  // After a weekly check: fresh history and per-prompt numbers (the first load is above).
+  useEffect(() => {
+    if (!reload) return undefined;
+    let active = true;
+    getPrompts(brand.id).then((res) => { if (active) setPrompts(res); }).catch(() => {});
+    getRuns(brand.id).then((res) => { if (active) { setRuns(res); setRunsError(null); } }).catch(() => {});
+    return () => { active = false; };
+  }, [reload, brand.id]);
 
   // Mirror the call onto the booth's screen in the 3D room.
   useEffect(() => {
@@ -108,6 +121,10 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
         <LiveAnswer engine={call.engine || 'Calling'} model={call.model} text={call.text} brands={call.brands} isStreaming={isBusy} />
       )}
       {call.analysis && <RunVerdict analysis={call.analysis} run={call.run} brandName={brand.shortName} />}
+
+      <GroupBox title="Weekly check" caption="Every Monday morning, each question below goes to each engine, several times">
+        <WeeklyCheck brandId={brand.id} onFinished={() => setReload((n) => n + 1)} />
+      </GroupBox>
 
       <GroupBox title="Recent calls" caption="Every call is stored as a run" flush>
         {runsError && <p className="prompts-page__note">{runsError}</p>}

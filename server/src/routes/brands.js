@@ -5,8 +5,10 @@ import { rateLimit } from '../middleware/rateLimit.js';
 import * as brands from '../controllers/brandsController.js';
 import * as office from '../controllers/officeController.js';
 import { createRun, listRuns } from '../controllers/runsController.js';
+import { createCheck, getChecks } from '../controllers/checksController.js';
 
-// URLs only. Everything under /:brandId passes requireMember first: not a member = 404.
+// ROUTES: /api/brands/... (URLs only; the work is in controllers/ and services/).
+// Everything under /:brandId passes requireMember first: not a member = 404.
 const router = Router();
 const member = requireMember();
 const owner = requireMember({ owner: true });
@@ -37,5 +39,9 @@ router.get('/:brandId/progress', member, office.getProgress);
 
 router.get('/:brandId/runs', member, listRuns);
 router.post('/:brandId/runs', member, rateLimit({ max: 8, windowMs: 60_000, message: 'Too many calls.' }), createRun);
+
+// Weekly checks: every question to every engine, in the background (services/weeklyCheck.js).
+router.get('/:brandId/checks', member, getChecks);
+router.post('/:brandId/checks', member, rateLimit({ max: 6, windowMs: 60 * 60_000, message: 'Too many checks.' }), createCheck);
 
 export default router;

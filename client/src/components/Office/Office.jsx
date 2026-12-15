@@ -1,3 +1,7 @@
+// The office screen: the three.js canvas, the hotspots on the objects, the station bar,
+// the mission layer and the side panel. focusedId (useState) says which room the camera is
+// in; it is the app's whole "navigation". Data for the boards drawn in 3D (memo, whiteboard,
+// pegboard) is loaded here from services/api.js and passed down.
 import { useState, useEffect } from 'react';
 import { getBriefing, getActions, getSources } from '../../services/api';
 import { STATIONS, HOME_VIEW, stationById, requestedStation } from '../../lib/officeLayout';

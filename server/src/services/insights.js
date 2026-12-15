@@ -14,7 +14,7 @@ const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short
 const iso = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
 const mentionList = (r) => (Array.isArray(r.mentions) ? r.mentions : []);
-// Display names for every engine id a run can carry (the booth can only call local and claude).
+// Display names for every engine id a run can carry (only local, gemini and claude can be called today).
 const ENGINE_NAMES = { chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity', claude: 'Claude', ai_overviews: 'AI Overviews', copilot: 'Copilot', local: 'Local AI' };
 
 // Visibility of one run for one tracked brand: named first counts most, recommended beats named.
@@ -125,7 +125,7 @@ export async function officeData(brand) {
   const today = iso(now);
   if (brand.sample) alerts.push({ id: 'al_sample', severity: 'low', engine: null, engineName: null, title: 'This office runs on sample data', detail: 'The answers before today are made up for a demo, not what the engines say about this business. Calls you make in the phone booth are real.', date: today });
   if (!brand.verifiedAt && !brand.sample) alerts.push({ id: 'al_verify', severity: 'medium', engine: null, engineName: null, title: `${brand.domain} is not verified`, detail: 'Add the DNS record from the verification page so no one else can claim your business.', date: today });
-  if (!cur.n) alerts.push({ id: 'al_no_runs', severity: 'medium', engine: null, engineName: null, title: 'No engine answers this week', detail: 'Make a call in the phone booth. Every answer is stored and counted.', date: today });
+  if (!cur.n) alerts.push({ id: 'al_no_runs', severity: 'medium', engine: null, engineName: null, title: 'No engine answers this week', detail: 'Make a call in the phone booth, or press Ask the engines now there. Every answer is stored and counted.', date: today });
   promptRows.filter((p) => p.runs > 0 && p.mentionRate === 0).slice(0, 2).forEach((p) => alerts.push({ id: `al_p_${p.id}`, severity: 'high', engine: null, engineName: null, title: `Not named for “${p.text}”`, detail: `${p.runs} answer${p.runs > 1 ? 's' : ''}, none mention ${brand.shortName}.`, date: today }));
   const ours = shareOfVoice.find((r) => r.isBrand);
   if (leader && ours && leader.share > ours.share) alerts.push({ id: 'al_leader', severity: 'medium', engine: null, engineName: null, title: `${leader.name} leads share of voice`, detail: `${leader.share}% of mentions, against ${ours.share}% for ${brand.shortName}.`, date: today });

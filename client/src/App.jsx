@@ -1,3 +1,8 @@
+// The app's top component: decides which screen to show from the session.
+//   signed out          -> AuthPage (login or sign up, or "Sign in as SMU (demo)")
+//   no business yet     -> CreateBrandPage, then VerifyBrandPage (DNS proof, or skip)
+//   otherwise           -> the 3D Office (MobileOffice under 768px) of the chosen business
+// State is plain useState passed down as props (AGENTS.md §3: no router, no context).
 import { useState, useEffect } from 'react';
 import { getSession, signOut } from './services/api';
 import { DEFAULT_PALETTE, PALETTES } from './lib/officePalettes';

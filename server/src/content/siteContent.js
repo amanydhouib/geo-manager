@@ -1,4 +1,10 @@
-// All content for GEO Manager's public website. Components read it through services/api.js.
+// ============================================================================
+// WEBSITE CONTENT: every word on the public website (site/).
+// ============================================================================
+// Served by the API (GET /api/site, /api/site/home, /api/site/about, controllers/siteController.js)
+// and read by the website through site/src/services/api.js. Edit the copy here, reload the
+// page: no rebuild of the website needed. Plain data only (no functions), so it travels as JSON.
+// appUrl and signUpUrl are replaced by the controller with the address from config.js.
 // The example answer and ranks are illustrations of the product, labelled as examples on the page.
 
 export const site = {

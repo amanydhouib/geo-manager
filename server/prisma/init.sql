@@ -107,6 +107,7 @@ CREATE TABLE "Action" (
 CREATE TABLE "Run" (
     "id" TEXT NOT NULL,
     "brandId" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'booth',
     "engine" TEXT NOT NULL,
     "model" TEXT NOT NULL,
     "prompt" TEXT NOT NULL,
@@ -120,6 +121,34 @@ CREATE TABLE "Run" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Run_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Check" (
+    "id" TEXT NOT NULL,
+    "brandId" TEXT NOT NULL,
+    "trigger" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'queued',
+    "engines" JSONB NOT NULL DEFAULT '[]',
+    "runsPlanned" INTEGER NOT NULL DEFAULT 0,
+    "runsDone" INTEGER NOT NULL DEFAULT 0,
+    "runsFailed" INTEGER NOT NULL DEFAULT 0,
+    "error" TEXT,
+    "emailedAt" TIMESTAMP(3),
+    "startedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "finishedAt" TIMESTAMP(3),
+
+    CONSTRAINT "Check_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "NewsletterSubscriber" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'site',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "NewsletterSubscriber_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -152,6 +181,12 @@ CREATE INDEX "Action_brandId_idx" ON "Action"("brandId");
 -- CreateIndex
 CREATE INDEX "Run_brandId_createdAt_idx" ON "Run"("brandId", "createdAt");
 
+-- CreateIndex
+CREATE INDEX "Check_brandId_startedAt_idx" ON "Check"("brandId", "startedAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "NewsletterSubscriber_email_key" ON "NewsletterSubscriber"("email");
+
 -- AddForeignKey
 ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -175,4 +210,7 @@ ALTER TABLE "Action" ADD CONSTRAINT "Action_brandId_fkey" FOREIGN KEY ("brandId"
 
 -- AddForeignKey
 ALTER TABLE "Run" ADD CONSTRAINT "Run_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Check" ADD CONSTRAINT "Check_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 

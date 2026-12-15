@@ -2,17 +2,23 @@ import { useState } from 'react';
 import { subscribeNewsletter } from '../../services/api';
 import './NewsletterForm.css';
 
-// The words and the form written on the pigeon's card. After sending, the card says thanks.
+// The words and the form written on the pigeon's card. Send saves the address on the server
+// (POST /api/newsletter); after that, the card says thanks.
 function NewsletterForm({ copy, onDone }) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('idle'); // idle | sending | invalid | failed | done
+  const [failure, setFailure] = useState('');
 
   function submit(e) {
     e.preventDefault();
     setStatus('sending');
     subscribeNewsletter(email)
       .then(() => { setStatus('done'); onDone(); })
-      .catch(() => setStatus('invalid'));
+      .catch((err) => {
+        if (err.message === 'invalid_email') return setStatus('invalid');
+        setFailure(err.message); // e.g. the server is off, or too many sign-ups
+        setStatus('failed');
+      });
   }
 
   const lines = status === 'done' ? copy.thanks : copy.heading;
@@ -32,7 +38,7 @@ function NewsletterForm({ copy, onDone }) {
             autoComplete="email"
             placeholder={copy.placeholder}
             value={email}
-            onChange={(e) => { setEmail(e.target.value); if (status === 'invalid') setStatus('idle'); }}
+            onChange={(e) => { setEmail(e.target.value); if (status === 'invalid' || status === 'failed') setStatus('idle'); }}
             aria-invalid={status === 'invalid'}
             aria-describedby="newsletter-note"
             autoFocus
@@ -43,8 +49,8 @@ function NewsletterForm({ copy, onDone }) {
           </button>
         </form>
       )}
-      <p id="newsletter-note" className="newsletter-form__small" role={status === 'invalid' ? 'alert' : undefined}>
-        {status === 'invalid' ? copy.invalid : copy.small}
+      <p id="newsletter-note" className="newsletter-form__small" role={status === 'invalid' || status === 'failed' ? 'alert' : undefined}>
+        {status === 'invalid' ? copy.invalid : status === 'failed' ? failure : copy.small}
       </p>
     </div>
   );

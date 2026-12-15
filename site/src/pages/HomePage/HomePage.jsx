@@ -1,3 +1,6 @@
+// Home = the Manager's Desk: the 3D desk and process book (DeskStory), the seven case
+// files (ModuleFolders), then the chat demo, Maestro's cards, the office teaser and the
+// closing call. All words come from GET /api/site/home.
 import { useState, useEffect } from 'react';
 import { getHome } from '../../services/api';
 import LoadingState from '../../components/LoadingState/LoadingState';

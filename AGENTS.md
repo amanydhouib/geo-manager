@@ -68,7 +68,7 @@ Competitors (Profound, Peec AI, Otterly, AthenaHQ, Semrush/Ahrefs AI features) m
 | Styling | Plain CSS, **one `.css` file per component**, global design tokens in `client/src/styles/tokens.css` |
 | Charts | Recharts (component-based, no hooks needed on our side) |
 | 3D | **three.js**, used directly (no React wrapper: its hooks break §3.1). Scene code lives in `client/src/lib/office*.js` |
-| Backend | **Node.js + Express** (REST, JSON) |
+| Backend | **Node.js + Express** (REST, JSON); email through **nodemailer** (SMTP) |
 | Database | **PostgreSQL** with **Prisma** ORM |
 | Data | The Express API through **`client/src/services/api.js`** (no mock data since Nov 2026; every business has its own data) |
 
@@ -100,7 +100,8 @@ Do not add state libraries (Redux, Zustand, Jotai), data libraries (React Query,
 - Components don't call `fetch` themselves. They use `client/src/services/api.js`, whose function names and shapes match the REST endpoints (§4). The session is an httpOnly cookie the browser sends by itself; client code never reads or stores tokens.
 - A new business has no runs yet: numbers are `null` and lists are empty. Every page and 3D board must handle that (show "–" or a clear next step), never crash or fake numbers.
 - SMU (smu.tn) is no longer built in as mock data. It is the example in placeholders, and the **sample office** (Dec 2026, for demos): `POST /api/brands/sample` (`services/sampleOffice.js`) creates South Mediterranean University with `Brand.sample = true`, competitors, prompts, tasks (3 done, 2 in progress, 3 to do) and 288 seeded runs over 8 weeks from six engines (`model: 'sample data'`), read by the real mention detector so every number is computed like real runs. "Sign in as SMU (demo)" opens it; the new-business form links to it. It must always be labelled: "Sample data" badge in the account menu, a briefing alert, a "Sample" tag on each booth history row. Never present it as real visibility.
-- The public website (`site/`) still keeps its own marketing copy in `site/src/data/data.js`.
+- The public website (`site/`) gets its words from the API too (Dec 2026): `server/src/content/siteContent.js` (plain data), served by `GET /api/site`, `/api/site/home`, `/api/site/about` (`controllers/siteController.js`, which sets `appUrl`/`signUpUrl` from `config.js`). The site's `vite.config.js` proxies `/api` to port 4000.
+- **Everything runs locally (user's choice, Dec 2026): no deployment files, no hosting setup.** Don't add Docker, Render or production serving unless asked.
 
 ### 3.4 Data-loading pattern (use this exact shape)
 ```jsx
@@ -159,12 +160,15 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
 - Validate every request body. Return errors as `{ "error": { "code": "...", "message": "..." } }` with the right HTTP status.
 - Secrets (engine API keys, DB URL) only in `.env`, never committed. Keep `.env.example` up to date.
 - Engine querying is **asynchronous** (a queue or scheduled job), never inside a user request.
+  **Weekly checks (Dec 2026):** `services/scheduler.js` (a timer in the API, every 10 min) queues a check for every non-sample business with prompts and no scheduled check since the last Monday 07:00 (`WEEKLY_CHECK_DAY`, `WEEKLY_CHECK_HOUR`, `WEEKLY_CHECKS=off`). `services/weeklyCheck.js` runs one check at a time on a promise queue: every prompt (max 20) × every available engine × `WEEKLY_RUNS_PER_PROMPT` (default 3), each saved as a `Run` with `source: 'weekly'`, progress in the `Check` row (`queued` → `running` → `done` | `failed`; interrupted checks are marked failed at start-up). Gemini is paced for its free tier; 3 failures in a row with nothing saved stop the check. `POST /api/brands/:id/checks` (member, 6/hour) starts one by hand and answers 202; `GET` lists the last 5. In the app: `WeeklyCheck` in the phone booth panel (polls every 3 s while active). When a check finishes, `services/briefingEmail.js` emails the briefing (same `officeData()` as the office, inline-styled tables, every user value escaped) to every member with a real address.
+  **Email** (`services/emailService.js`): `SMTP_HOST` set = nodemailer; not set = the email is saved as an .html file in `server/.data/outbox/` (nothing leaves the computer).
   **One exception: the live phone booth.** `POST /api/brands/:id/runs` asks an engine *because the user pressed Call*, and streams the answer back as Server-Sent Events (`start` -> `delta`* -> `done` | `error`). It is rate-limited (8 calls/min per IP, `middleware/rateLimit.js`), fails fast with a JSON 503 when no API key is set, and saves every call as a `Run`. The system prompt never names the brand: we measure what the engine says on its own. **One labelled exception (Dec 2026, user's choice):** in the SMU sample office only, `DEMO_HINT` (`services/sampleOffice.js`) adds a fact sheet about SMU to the system prompt, and the run's model is saved as `<model> · demo hint` (shown in the live answer, tagged "Demo hint" in the history). Answers are kept short (numbered list of 3 to 5 options, under 120 words).
 - Engines (`services/engineService.js`, listed by `GET /api/engines` with availability):
   - `local` (free, default without a key): a model on this computer through Ollama's HTTP API (`OLLAMA_MODEL`, default `qwen3.5:4b`), warmed up at server start and kept loaded 30 min. Small local models invent facts, so the UI says its results are not what students actually see. Use it for development and demos, never as a real visibility claim.
+  - `gemini` (free tier, optional): Google Gemini through its REST API with plain `fetch` and SSE (`GEMINI_MODEL`, default `gemini-2.5-flash`, thinking off). Off until `GEMINI_API_KEY` is set. ChatGPT and Perplexity are not connected (paid keys; user's choice: free options only); AI Overviews and Copilot have no public API.
   - `claude` (paid, optional): Claude through the official `@anthropic-ai/sdk` (model from `ENGINE_MODEL`, default `claude-opus-5-5`, low effort, server-side refusal fallback on). Off until `ANTHROPIC_API_KEY` is set.
   - The booth's engine picker shows only what is available; `DEFAULT_ENGINE` overrides the choice. Mention detection (`services/mentionService.js`) matches tracked brand aliases whole-word (short all-caps acronyms case-sensitively), records order of first mention, and marks a brand *recommended* when it is named in a list item or in bold. The client mirror for live highlighting is `client/src/lib/mentions.js`.
-- Storage: Prisma 6 + PostgreSQL (`prisma/schema.prisma`: User, Session, Brand, Membership, Invite, Competitor, Prompt, Action, Run). With `DATABASE_URL` set it uses that server (`npm run db:push` once). Without it, an **embedded PostgreSQL (PGlite)** in `server/.data/` is created from `prisma/init.sql` on first start, so a fresh checkout needs nothing installed. After changing the schema run `npm run db:sql` to regenerate `init.sql`. Pin Prisma 6 (and `pglite-prisma-adapter` 0.6.x) until 8.x leaves release candidate.
+- Storage: Prisma 6 + PostgreSQL (`prisma/schema.prisma`: User, Session, Brand, Membership, Invite, Competitor, Prompt, Action, Run (with `source`: booth | weekly | sample), Check, NewsletterSubscriber). A local database made before a schema change is upgraded by the idempotent `UPGRADES` SQL in `db.js`: add to it whenever the schema changes. With `DATABASE_URL` set it uses that server (`npm run db:push` once). Without it, an **embedded PostgreSQL (PGlite)** in `server/.data/` is created from `prisma/init.sql` on first start, so a fresh checkout needs nothing installed. After changing the schema run `npm run db:sql` to regenerate `init.sql`. Pin Prisma 6 (and `pglite-prisma-adapter` 0.6.x) until 8.x leaves release candidate.
 - Scores are **probabilistic**: store every run, compute aggregates from runs, and show sample size when it matters.
 
 ---
@@ -175,7 +179,8 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
 geo-manager/
 ├── AGENTS.md
 ├── CLAUDE.md                     # points to this file
-├── README.md                     # how to install and run locally
+├── README.md                     # how to install and run locally (also client/, server/, site/ README.md)
+├── docs/ARCHITECTURE.md          # how the parts fit together, with diagrams and interview Q&A
 ├── client/                       # React + Vite
 │   └── src/
 │       ├── main.jsx
@@ -201,8 +206,7 @@ geo-manager/
 │   ├── public/diary/             # the diary's cut-outs: gems/ (pearls, rhinestones, sequins), letters/ (craft letters), tag-blue
 │   ├── scripts/dev-all.mjs       # `npm run dev` also starts the office (5173) and API (4000) so "Try the office" works
 │   └── src/
-│       ├── data/data.js          # all site copy, the cast, the Gazette and its puzzles
-│       ├── services/api.js       # getSite / getHome / getAbout / subscribeNewsletter (mock today)
+│       ├── services/api.js       # getSite / getHome / getAbout / subscribeNewsletter (all through the API)
 │       ├── lib/cast.js           # the 3D toy cast, built from shapes
 │       ├── lib/castStage.js      # matter.js physics (cast toys, reused later on the desk)
 │       ├── lib/deskBuild.js      # the manager's desk: walnut top, lamp, phone, mug, note, Gazette, Maestro
@@ -221,16 +225,22 @@ geo-manager/
     ├── src/
     │   ├── index.js                        # middleware order: headers -> JSON -> origin check -> session
     │   ├── db.js                           # Prisma on DATABASE_URL, or embedded PostgreSQL in .data/
-    │   ├── routes/auth.js  brands.js       # URLs only; brands.js puts requireMember on every :brandId route
+    │   ├── routes/auth.js  brands.js  public.js # URLs only; brands.js puts requireMember on every :brandId route; public.js = website
     │   ├── controllers/authController.js   # sign up / in / out, session
     │   ├── controllers/brandsController.js # create business, verify domain, team and invites
     │   ├── controllers/officeController.js # briefing, visibility, competitors, prompts, actions
     │   ├── controllers/runsController.js   # phone booth: validation + SSE stream
+    │   ├── controllers/checksController.js # weekly checks: list, start now
+    │   ├── controllers/siteController.js  newsletterController.js # the website's copy and sign-ups
+    │   ├── content/siteContent.js          # every word on the public website
+    │   ├── config.js                       # app URL and allowed origins
     │   ├── services/insights.js            # computes every office number from stored runs
     │   ├── services/sources.js  progress.js # pegboard (sites in answers) and calendar (before/after each task)
     │   ├── services/sampleOffice.js        # the SMU sample office for demos (seeded, labelled)
     │   ├── services/starterPlan.js         # first tasks for a new business
-    │   ├── services/engineService.js       # local (Ollama) and Claude engines
+    │   ├── services/engineService.js       # local (Ollama), Gemini and Claude engines
+    │   ├── services/weeklyCheck.js  scheduler.js # the Monday check: queue and timer
+    │   ├── services/emailService.js  briefingEmail.js # SMTP or outbox, the briefing email
     │   ├── services/mentionService.js      # who was named, in what order
     │   ├── services/brandService.js        # a business and its competitors' aliases
     │   ├── services/runStore.js            # saves runs
@@ -275,18 +285,18 @@ follow §6.2, which takes the same principles and applies them to a product UI.
 - **Dark mode** through tokens (`[data-theme="dark"]`), designed together with light mode, not added afterwards.
 
 ### 6.3 Public website (`site/`)
-The marketing site follows the same React rules (§3: only `useState`/`useEffect`, one component per file, content in `site/src/data/data.js` through `services/api.js`, loading/error/empty states) and the same product story (§1). Its look is its own:
+The marketing site follows the same React rules (§3: only `useState`/`useEffect`, one component per file, content in `server/src/content/siteContent.js` through the API and `services/api.js`, loading/error/empty states) and the same product story (§1). Its look is its own:
 - **Style reference:** ribbit.dk (palette, giant condensed serif, glossy toy characters) and banorama.banenor.no (illustrated cast, extruded lettering, playful learning). Inspired by, never copied: no reference logos, characters, copy or layouts.
 - **Palette exception (client's request, Nov 2026):** the site uses lavender `#A88BFA` with off-white `#FAFAFA`, charcoal `#2F2F2F` and chocolate `#502B1A`. This overrides the "no violet or lavender" rule **for `site/` only**; the app keeps its own palettes. Never cream/beige grounds or orange accents.
 - **Type (client's request, Nov 2026):** Apple's SF Pro through the system stack (`'SF Pro Display', -apple-system, BlinkMacSystemFont`) on Apple devices, **Inter** (Google Fonts) everywhere else; SF Pro itself is never self-hosted (Apple's licence forbids it). One family for body, headlines (`--display-weight` 600, `--display-tracking` -0.035em) and the wordmark; the canvas pages in `deskPages.js` use the same stack. Caveat for handwriting on the other desk objects, Nanum Pen Script, Special Elite and Anton only in the diary and the module folders (`--font-diary`, `--font-typed`, `--font-label`); Limelight + Old Standard TT only in the Gazette. **Amny** (`public/fonts/amnyfont.ttf`, `--font-amny`) is the client's own handwriting font (Dec 2026): only for a few short handwritten notes (today the folders' "pick a file" hint and sticky note, and the newsletter pigeon's card), never body text; it has no accents, curly quotes, arrows or hearts, so those stay in the diary pen.
-- **Home = The Manager's Desk:** a night office desk in three.js (`lib/desk*.js`, no model files). A lamp flickers on (replaces any preloader), the hero card fades in beside the desk, then one sticky canvas inside a tall scroll track (`DeskStory`) carries the camera to the leather process book, opens it and turns its five pages (ask, read, brief, act, track; content in `data.js` `desk`), then slides down the desk (`STORY.slideStart`): the book leaves the frame and `ModuleFolders`, pulled up over the last screen of the track with a clear top, rises on the same walnut, so there is no seam between the two sections. Scroll progress comes from GSAP ScrollTrigger (`scrub`), the only use of GSAP; the timeline fractions live in `STORY` in `deskScene.js`. Overlays fade with the CSS variable `--p`. The book is a girl's diary kept as a collage (client's request, Dec 2026): ruled white paper; handwriting in **Nanum Pen Script** (traced so it reads as ink; accents added by hand since the font has none); the step word in photo cut-out craft letters on a torn paper scrap (a missing letter is written in gel pen); the aside on a torn sticky note; a label-maker strip (Anton) and a worn rubber stamp; a Polaroid whose photo (an office render or a furniture cut-out on a colour) gets doodles drawn over it; typed slips in Special Elite on torn receipts; on each evidence page a cut-out object turned into a character with drawn eyes, arms and a speech bubble; imperfect pen and crayon marks; pearls, rhinestones and sequins. No cast figures in the book. Layout is in `lib/diaryPages.js` (left pages) and `lib/diaryEvidence.js` (right pages), the pieces in `lib/diaryCollage.js`, the copy in `data.js` (`collage` per page, `character` per evidence). The cover is unchanged (burgundy leather, serif title). Cut-outs and photos are loaded by `loadDiaryArt()` (called from `loadDeskFonts`) before any page is drawn. Phones dive onto the right-hand (evidence) page with a glass caption. Loading states are full-screen (dark on home) and `main.jsx` forces the top on load, so the footer never shows first. Desk colours: `--desk-*` tokens; 3D colours in `deskBuild.js`. Planned next: phone station with live AI chat, calendar with draggable notes, newspaper to the Gazette, a door to the app.
+- **Home = The Manager's Desk:** a night office desk in three.js (`lib/desk*.js`, no model files). A lamp flickers on (replaces any preloader), the hero card fades in beside the desk, then one sticky canvas inside a tall scroll track (`DeskStory`) carries the camera to the leather process book, opens it and turns its five pages (ask, read, brief, act, track; content in `siteContent.js` `desk`), then slides down the desk (`STORY.slideStart`): the book leaves the frame and `ModuleFolders`, pulled up over the last screen of the track with a clear top, rises on the same walnut, so there is no seam between the two sections. Scroll progress comes from GSAP ScrollTrigger (`scrub`), the only use of GSAP; the timeline fractions live in `STORY` in `deskScene.js`. Overlays fade with the CSS variable `--p`. The book is a girl's diary kept as a collage (client's request, Dec 2026): ruled white paper; handwriting in **Nanum Pen Script** (traced so it reads as ink; accents added by hand since the font has none); the step word in photo cut-out craft letters on a torn paper scrap (a missing letter is written in gel pen); the aside on a torn sticky note; a label-maker strip (Anton) and a worn rubber stamp; a Polaroid whose photo (an office render or a furniture cut-out on a colour) gets doodles drawn over it; typed slips in Special Elite on torn receipts; on each evidence page a cut-out object turned into a character with drawn eyes, arms and a speech bubble; imperfect pen and crayon marks; pearls, rhinestones and sequins. No cast figures in the book. Layout is in `lib/diaryPages.js` (left pages) and `lib/diaryEvidence.js` (right pages), the pieces in `lib/diaryCollage.js`, the copy in `siteContent.js` (`collage` per page, `character` per evidence). The cover is unchanged (burgundy leather, serif title). Cut-outs and photos are loaded by `loadDiaryArt()` (called from `loadDeskFonts`) before any page is drawn. Phones dive onto the right-hand (evidence) page with a glass caption. Loading states are full-screen (dark on home) and `main.jsx` forces the top on load, so the footer never shows first. Desk colours: `--desk-*` tokens; 3D colours in `deskBuild.js`. Planned next: phone station with live AI chat, calendar with draggable notes, newspaper to the Gazette, a door to the app.
 - **The cast:** Maestro (manager), Pip, Zuzu, Orbit (engines) and Bea (the brand), built in `lib/cast.js` as glossy vinyl toys. In the hero they fall with real physics (matter.js), land on the headline's words (`data-obstacle`; `"wide"` = desktop only), can be grabbed, thrown and clicked to jump; double-click flips gravity. Eyes follow the pointer. The same five stand in the footer (`FooterCast`, silhouettes only as a no-WebGL fallback).
 - **About = The GEO Gazette:** a 1920s newspaper (masthead, columns, drop cap, engraved staff portraits of the cast, classifieds) with a playable word search and 6x6 sudoku; solving one drops physical letter tiles.
 - **Motion:** lamp intro once, one pinned scroll story (`DeskStory`), hover lifts and button presses; anything looping past 5 s has a pause button; `prefers-reduced-motion` places the cast without falling and skips the rain.
 - **Reference boards (client holds the rights, Nov 2026):** the client licensed items from their mood boards (mid-century furniture and object collages, Kinder-Kultur-style cut-paper posters, dröm-style outlined objects, the #30ua folders, the "Paul on…" cards, the "Requirement" poster, the rugs poster). Their furniture/object photos are used as cut-outs in `public/stickers/` (cut with a flood-fill script; transparent PNG). Layouts and techniques from the boards may be reused freely. Our own cast stays our own: never copy the boards' characters.
 - **Home sections after the book:** `ModuleFolders` (seven case files floating over the night desk, Dec 2026: label-maker tab, the room's question in pen on the front; each bobs on its own rhythm with a pause button, still under reduced motion; hover or focus slides the file out, a Polaroid of the room and one typed fact from the SMU sample office tagged "Sample"; the Briefing file starts open; touch screens show every file open; layout in em scaled to the container; each links to `appUrl/?station=<id>`, which the office reads in `requestedStation()` to open that room), `ChatDemo`, `ManagerCards` ("Maestro on…" typed index cards, one word circled in red pen; drag the top card away or press Next), `OfficeTeaser`, `ClosingCall`. Typewriter text uses `--font-type` (the system monospace stack), only on those cards and poster labels.
 - **Gazette insert:** `GazetteWanted`, a poster pasted at the end of the paper: numbered requirements in Old Standard TT, chocolate/lavender/pink/butter blocks, a cut-out chair, and a red pen line that draws itself (stroke-dashoffset) down to a green "Your spot" tag when scrolled into view.
-- **Newsletter pigeon:** `NewsletterPigeon` (mounted in `App.jsx`, copy in `site.newsletter`) flies up once, when the "Get your first briefing" section (`ClosingCall`, `#contact`) reaches the middle of the screen (never on pages without it): the client's drawing of a pigeon in a green hat (`public/stickers/pigeon.webp`) holds a card with the hand-lettered heading (Amny, capitals), the email field and Send (`NewsletterForm`), and a "Close it" button with a hand-drawn circled cross sits top right. Escape or the backdrop also close it; after Close it or Send it never comes back (`localStorage` key `newsletter-v1`). On phones the bird is wider than the screen so the card is big enough to type on. `subscribeNewsletter()` in `services/api.js` is a mock today: it checks the address and stores nothing.
+- **Newsletter pigeon:** `NewsletterPigeon` (mounted in `App.jsx`, copy in `site.newsletter`) flies up once, when the "Get your first briefing" section (`ClosingCall`, `#contact`) reaches the middle of the screen (never on pages without it): the client's drawing of a pigeon in a green hat (`public/stickers/pigeon.webp`) holds a card with the hand-lettered heading (Amny, capitals), the email field and Send (`NewsletterForm`), and a "Close it" button with a hand-drawn circled cross sits top right. Escape or the backdrop also close it; after Close it or Send it never comes back (`localStorage` key `newsletter-v1`). On phones the bird is wider than the screen so the card is big enough to type on. Send calls `POST /api/newsletter` (rate-limited 5/hour per IP): the address is saved in `NewsletterSubscriber` and one welcome email goes out (same 201 answer for new and known addresses).
 - **Contacts** use `.example` addresses until the real domain exists.
 
 ---
@@ -294,7 +304,8 @@ The marketing site follows the same React rules (§3: only `useState`/`useEffect
 ## 7. Workflow for agents
 
 1. Read this file and the relevant existing components before writing code.
-2. For a new feature: **data shape in `data.js` → function in `api.js` → components (one file each) → page**.
+2. For a new feature: **data shape on the server (Prisma model or `siteContent.js`) → endpoint → function in `api.js` → components (one file each) → page**.
+   Every new file starts with a comment saying what it does and where it fits (the project is presented in interviews; `docs/ARCHITECTURE.md` explains the whole, keep it in step).
 3. Reuse existing components before creating new ones. Check `components/` first.
 4. After building UI, run the app and check it visually at 1440px and 390px.
 5. Don't install new dependencies without saying why.
@@ -304,7 +315,7 @@ The marketing site follows the same React rules (§3: only `useState`/`useEffect
 ## 8. Definition of done (per component)
 - [ ] Own `.jsx` + `.css` file, PascalCase, default export
 - [ ] Only `useState` / `useEffect`
-- [ ] Data from `data.js` via `api.js`, nothing hard-coded
+- [ ] Data from the API via `api.js`, nothing hard-coded
 - [ ] Loading, error and empty states handled (pages)
 - [ ] Uses tokens only; looks right in light and dark at 1440px and 390px
 - [ ] Copy follows the "calm senior manager" tone

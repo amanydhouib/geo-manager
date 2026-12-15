@@ -61,6 +61,7 @@ export async function createRun(req, res) {
     const analysis = analyzeAnswer(result.answer, brands);
     const run = await store.saveRun({
       brandId,
+      source: 'booth',
       engine,
       model: tag(result.model),
       prompt,

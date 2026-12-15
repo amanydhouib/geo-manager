@@ -1,3 +1,4 @@
+// Panel of the table (Weekly briefing). Data: GET /api/brands/:id/briefing (server/src/services/insights.js).
 import { useState, useEffect } from 'react';
 import { getBriefing, updateActionStatus } from '../../services/api';
 import LoadingState from '../../components/LoadingState/LoadingState';

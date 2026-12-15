@@ -90,6 +90,12 @@ export const getEngines = () => request('GET', '/engines');
 // GET /api/brands/:id/runs
 export const getRuns = (brandId) => request('GET', `/brands/${enc(brandId)}/runs`);
 
+// GET /api/brands/:id/checks -> { checks, runsPerPrompt, nextScheduled }
+export const getChecks = (brandId) => request('GET', `/brands/${enc(brandId)}/checks`);
+
+// POST /api/brands/:id/checks -> 202: every tracked question goes to every engine, in the background.
+export const startCheck = (brandId) => request('POST', `/brands/${enc(brandId)}/checks`, {});
+
 // POST /api/brands/:id/runs — asks an engine live and streams the answer.
 // onEvent(type, data) receives 'start', 'delta', 'done' and 'error' as they arrive.
 export async function askEngine(brandId, prompt, { engine, onEvent, signal }) {

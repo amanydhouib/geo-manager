@@ -55,6 +55,7 @@ model Brand {
   prompts     Prompt[]
   actions     Action[]
   runs        Run[]
+  checks      Check[]
 
   @@index([domain])
 }
@@ -132,7 +133,8 @@ model Action {
 model Run {
   id          String   @id @default(cuid())
   brandId     String
-  engine      String // local | claude | chatgpt | gemini | perplexity | ai_overviews | copilot
+  source      String   @default("booth") // booth (a call in the phone booth) | weekly (services/weeklyCheck.js) | sample (seeded demo data)
+  engine      String // local | gemini | claude (chatgpt | perplexity | ai_overviews | copilot: not connected)
   model       String // exact model that answered
   prompt      String
   answer      String
@@ -146,4 +148,33 @@ model Run {
   brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
 
   @@index([brandId, createdAt])
+}
+
+// One weekly check of a business: every tracked prompt asked to every available engine,
+// a few times each (services/weeklyCheck.js). Started by the scheduler on Monday morning
+// or by "Ask the engines now" in the office. The briefing email goes out when it finishes.
+model Check {
+  id          String    @id @default(cuid())
+  brandId     String
+  trigger     String // schedule | manual
+  status      String    @default("queued") // queued | running | done | failed
+  engines     Json      @default("[]") // engine ids used
+  runsPlanned Int       @default(0)
+  runsDone    Int       @default(0)
+  runsFailed  Int       @default(0)
+  error       String? // why it failed, shown to the owner
+  emailedAt   DateTime? // when the briefing email went out
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  brand       Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, startedAt])
+}
+
+// People who asked for the newsletter on the public website (the pigeon pop-up).
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique // stored lower-case
+  source    String   @default("site")
+  createdAt DateTime @default(now())
 }

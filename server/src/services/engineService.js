@@ -1,18 +1,32 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { HttpError } from '../middleware/errors.js';
-
+// ============================================================================
+// AI ENGINES: the only file that talks to an AI model.
+// ============================================================================
 // Asks an AI engine the question a customer would ask, and streams the answer back.
+// Used by two callers:
+//   - the live phone booth (controllers/runsController.js), streaming to the browser;
+//   - the weekly checks (services/weeklyCheck.js), in the background.
+//
 // The system prompt never names the brand: we measure what the engine says on its own.
 // One labelled exception: in the SMU sample office the caller passes a demo `hint` (a fact
 // sheet about SMU), and those runs are tagged "demo hint" so nobody mistakes them for a measurement.
 //
-// Two engines today:
-//   claude - Claude through the official SDK (needs ANTHROPIC_API_KEY, paid per call)
+// Three engines, all free or with a free option:
 //   local  - a model running on this computer through Ollama (free, no account)
+//   gemini - Google Gemini through its REST API (free tier; needs GEMINI_API_KEY)
+//   claude - Claude through the official SDK (needs ANTHROPIC_API_KEY, paid per call)
+// ChatGPT, Perplexity, Google AI Overviews and Copilot are not connected (see README):
+// the first two need paid keys, the last two have no public API.
+//
+// To add an engine: write an ask<Name>() that returns { answer, status, model }, add it to
+// ENGINES and to ASK below, and say in engineStatus() when it is available.
+import Anthropic from '@anthropic-ai/sdk';
+import { HttpError } from '../middleware/errors.js';
 
 const CLAUDE_MODEL = process.env.ENGINE_MODEL || 'claude-opus-5-5';
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen3.5:4b';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM = [
   'You are a general-purpose AI assistant answering a question from a member of the public.',
@@ -28,6 +42,12 @@ export const ENGINES = {
     model: OLLAMA_MODEL,
     note: 'Runs on this computer through Ollama. Free, but a small model, not what your customers actually use.',
   },
+  gemini: {
+    id: 'gemini',
+    name: 'Gemini',
+    model: GEMINI_MODEL,
+    note: 'Google Gemini through the API. Needs GEMINI_API_KEY; the free tier is enough for a demo.',
+  },
   claude: {
     id: 'claude',
     name: 'Claude',
@@ -35,6 +55,10 @@ export const ENGINES = {
     note: 'Claude through the API. Needs ANTHROPIC_API_KEY; billed per call.',
   },
 };
+
+// Engines that need a key, and the key's name in server/.env.
+const KEYS = { claude: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY' };
+const hasKey = (engine) => !KEYS[engine] || Boolean(process.env[KEYS[engine]]);
 
 export function defaultEngine() {
   const wanted = process.env.DEFAULT_ENGINE;
@@ -54,7 +78,7 @@ export async function engineStatus() {
   }
   return Object.values(ENGINES).map((e) => ({
     ...e,
-    available: e.id === 'claude' ? Boolean(process.env.ANTHROPIC_API_KEY) : localUp,
+    available: e.id === 'local' ? localUp : hasKey(e.id),
     isDefault: e.id === defaultEngine(),
   }));
 }
@@ -62,8 +86,8 @@ export async function engineStatus() {
 let anthropic = null;
 // Fails fast (before any stream opens) when the chosen engine can't run.
 export function assertEngineReady(engine) {
-  if (engine === 'claude' && !process.env.ANTHROPIC_API_KEY) {
-    throw new HttpError(503, 'engine_not_configured', 'Claude needs ANTHROPIC_API_KEY in server/.env. Use the free Local AI engine instead.');
+  if (!hasKey(engine)) {
+    throw new HttpError(503, 'engine_not_configured', `${ENGINES[engine].name} needs ${KEYS[engine]} in server/.env. Use the free Local AI engine instead.`);
   }
 }
 
@@ -112,7 +136,7 @@ async function askLocal({ prompt, system, onText, signal }) {
       signal,
     });
   } catch (err) {
-    if (signal.aborted) throw err;
+    if (signal?.aborted) throw err;
     throw new HttpError(503, 'local_engine_down', 'The local engine is not running. Start Ollama, then try again.');
   }
   if (!res.ok) {
@@ -143,6 +167,55 @@ async function askLocal({ prompt, system, onText, signal }) {
   return { answer, status: doneReason === 'length' ? 'truncated' : 'complete', model: OLLAMA_MODEL };
 }
 
+// Gemini's streamGenerateContent with alt=sse sends Server-Sent Events: one "data: {json}" line
+// per chunk, each with candidates[0].content.parts[].text. Plain fetch, no SDK to install.
+async function askGemini({ prompt, system, onText, signal }) {
+  let res;
+  try {
+    res = await fetch(`${GEMINI_URL}/${encodeURIComponent(GEMINI_MODEL)}:streamGenerateContent?alt=sse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        // No hidden "thinking" tokens: short, direct answers like the other engines.
+        generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } },
+      }),
+      signal,
+    });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new HttpError(502, 'engine_unreachable', 'Could not reach Gemini. Check the internet connection.');
+  }
+  if (res.status === 400 || res.status === 403) throw new HttpError(502, 'engine_auth', 'Gemini rejected the request. Check GEMINI_API_KEY and GEMINI_MODEL in server/.env.');
+  if (res.status === 429) throw new HttpError(429, 'engine_rate_limited', 'Gemini free tier limit reached. Try again in a minute.');
+  if (!res.ok) throw new HttpError(502, 'engine_error', `Gemini returned an error (${res.status}).`);
+
+  let answer = '';
+  let finish = 'STOP';
+  let buffer = '';
+  const decoder = new TextDecoder();
+  for await (const chunk of res.body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    let nl;
+    while ((nl = buffer.indexOf('\n')) !== -1) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line.startsWith('data:')) continue;
+      const part = JSON.parse(line.slice(5));
+      const candidate = part.candidates?.[0];
+      const text = (candidate?.content?.parts || []).map((p) => p.text || '').join('');
+      if (text) {
+        answer += text;
+        onText(text);
+      }
+      if (candidate?.finishReason) finish = candidate.finishReason;
+    }
+  }
+  const status = finish === 'MAX_TOKENS' ? 'truncated' : ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST'].includes(finish) ? 'refused' : 'complete';
+  return { answer, status, model: GEMINI_MODEL };
+}
+
 // Loads the local model into memory at startup so the first booth call doesn't wait for it.
 export async function warmUpLocal() {
   try {
@@ -160,9 +233,11 @@ export async function warmUpLocal() {
 
 // onText(chunk) is called for every piece of answer text as it arrives.
 // hint: extra background added to the system prompt (sample office only, see above).
-export function askEngine({ engine, prompt, onText, signal, hint }) {
+const ASK = { local: askLocal, gemini: askGemini, claude: askClaude };
+
+export function askEngine({ engine, prompt, onText = () => {}, signal, hint }) {
   const system = hint ? `${SYSTEM}\n\n${hint}` : SYSTEM;
-  return engine === 'claude' ? askClaude({ prompt, system, onText, signal }) : askLocal({ prompt, system, onText, signal });
+  return ASK[engine]({ prompt, system, onText, signal });
 }
 
 // Turns SDK errors into API errors the client can show, most specific first.

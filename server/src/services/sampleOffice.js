@@ -176,7 +176,7 @@ export async function createSampleOffice(userId) {
           const answer = buildAnswer(rand, prompt, lang, engine, smu, lift, at);
           const m = analyzeAnswer(answer, tracked);
           runs.push({
-            brandId: brand.id, engine: engine[0], model: 'sample data', prompt, answer, status: 'complete',
+            brandId: brand.id, source: 'sample', engine: engine[0], model: 'sample data', prompt, answer, status: 'complete',
             mentioned: m.mentioned, position: m.position, recommended: m.recommended, mentions: m.mentions,
             durationMs: 2000 + Math.floor(rand() * 7000), createdAt: new Date(at),
           });
