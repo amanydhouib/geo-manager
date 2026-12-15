@@ -8,6 +8,7 @@ import { CAST_BUILDERS, addCastLights } from './cast';
 
 const { Engine, Bodies, Body, Composite, Constraint, Query, Events } = Matter;
 
+// Builds the stage inside the hero. Returns { dispose } for the component's cleanup.
 export function createCastStage(host, { canvasHost, obstacleSelector, castIds, reduced }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

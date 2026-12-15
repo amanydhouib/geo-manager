@@ -5,6 +5,7 @@ function escape(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Splits text into plain and brand-name segments, so the chat demo can colour the names.
 export function splitMentions(text, brandAliases, rivalAliases) {
   const hits = [];
   const all = [

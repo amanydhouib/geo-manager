@@ -10,6 +10,8 @@ import { HttpError } from './errors.js';
 
 const RENEW_AFTER_MS = 86_400_000; // a remembered session is extended once it is a day old
 
+// Runs on every request: finds the session from the cookie and puts the user on req.user.
+// Expired sessions are deleted. Never refuses a request by itself (requireUser does that).
 export async function loadSession(req, res, next) {
   try {
     const token = readCookie(req, SESSION_COOKIE);
@@ -34,6 +36,7 @@ export async function loadSession(req, res, next) {
   }
 }
 
+// Guard for routes that need a signed-in user.
 export function requireUser(req, res, next) {
   if (!req.user) return next(new HttpError(401, 'signed_out', 'Please sign in.'));
   next();

@@ -10,10 +10,12 @@ export const SESSION_COOKIE = 'gm_session';
 export const REMEMBER_DAYS = 30;
 export const SHORT_HOURS = 12;
 
+// How long a session stays valid on the server: 30 days with "Remember me", 12 hours without.
 export function sessionLifetimeMs(remember) {
   return remember ? REMEMBER_DAYS * 86_400_000 : SHORT_HOURS * 3_600_000;
 }
 
+// Reads one cookie from the request's Cookie header (Express does not parse cookies by itself).
 export function readCookie(req, name) {
   const header = req.headers.cookie || '';
   for (const part of header.split(';')) {
@@ -30,10 +32,12 @@ export function readCookie(req, name) {
   return null;
 }
 
+// true = add the Secure flag (cookie sent over HTTPS only).
 function secure() {
   return process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production';
 }
 
+// Sends the session cookie to the browser after sign-in.
 export function setSessionCookie(res, token, { remember = false } = {}) {
   const parts = [`${SESSION_COOKIE}=${encodeURIComponent(token)}`, 'Path=/', 'HttpOnly', 'SameSite=Lax'];
   // No Max-Age = a browser-session cookie: gone when the browser closes.
@@ -42,6 +46,7 @@ export function setSessionCookie(res, token, { remember = false } = {}) {
   res.append('Set-Cookie', parts.join('; '));
 }
 
+// Tells the browser to delete the session cookie (sign-out).
 export function clearSessionCookie(res) {
   const parts = [`${SESSION_COOKIE}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
   if (secure()) parts.push('Secure');

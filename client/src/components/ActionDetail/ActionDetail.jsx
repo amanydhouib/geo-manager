@@ -8,6 +8,7 @@ const STATUS_OPTIONS = [
   { value: 'done', label: 'Done' },
 ];
 
+// "2026-12-15" -> "15 Dec" (or "–" when there is no date).
 function formatDate(iso) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }

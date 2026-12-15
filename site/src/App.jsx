@@ -12,6 +12,7 @@ import AboutPage from './pages/AboutPage/AboutPage';
 import './App.css';
 
 const PAGES = ['home', 'about'];
+// "#about" -> the Gazette, anything else -> the home page.
 const pageFromHash = () => (window.location.hash === '#about' ? 'about' : 'home');
 
 // Page switching is a useState (no router); the hash keeps the back button and links working.
@@ -20,6 +21,8 @@ function App() {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(pageFromHash);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getSite()

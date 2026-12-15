@@ -8,6 +8,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const children = [];
 
+// true when something answers on this port (so we don't start a second copy of a running server).
 function answers(port, host) {
   return new Promise((resolve) => {
     const socket = net.connect({ port, host });
@@ -23,6 +24,7 @@ async function isListening(port) {
   return v4 || v6;
 }
 
+// Starts one part (API, office or website) with npm and prefixes its log lines with its name.
 function run(name, cwd, script, port) {
   // Each service gets its own PORT; a launcher's PORT must not leak into the API.
   const env = { ...process.env, PORT: String(port) };
@@ -47,6 +49,7 @@ for (const s of services) {
 }
 console.log('\nWebsite: http://localhost:5174   Office: http://localhost:5173   Stop: Ctrl+C\n');
 
+// Ctrl+C: stops every part this script started (on Windows, the whole process tree).
 function stop() {
   children.forEach((c) => {
     if (process.platform === 'win32') spawn('taskkill', ['/pid', String(c.pid), '/T', '/F'], { stdio: 'ignore' });

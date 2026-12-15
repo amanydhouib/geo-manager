@@ -10,6 +10,7 @@ const PAGE_W = 900;
 const PAGE_H = 1260;
 const SERIF = SANS;
 
+// Draws on a canvas and turns it into a three.js texture.
 function texture(w, h, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -21,6 +22,7 @@ function texture(w, h, draw) {
   return tex;
 }
 
+// A marker stroke behind a word.
 function highlight(ctx, x, y, w) {
   ctx.fillStyle = 'rgba(168, 139, 250, 0.45)';
   ctx.beginPath();
@@ -28,6 +30,7 @@ function highlight(ctx, x, y, w) {
   ctx.fill();
 }
 
+// The burgundy book cover with its serif title.
 export function drawCover(cover) {
   return texture(PAGE_W, PAGE_H, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, w, h);
@@ -51,6 +54,7 @@ export function drawCover(cover) {
   });
 }
 
+// The handwritten sticky note on the desk.
 export function drawNote(lines) {
   return texture(600, 600, (ctx, w, h) => {
     ctx.fillStyle = '#ffe873';
@@ -66,6 +70,7 @@ export function drawNote(lines) {
   });
 }
 
+// The walnut grain of the desk top.
 export function drawWood() {
   const tex = texture(1024, 1024, (ctx, w, h) => {
     ctx.fillStyle = '#3b2418';
@@ -87,6 +92,7 @@ export function drawWood() {
   return tex;
 }
 
+// The folded Gazette lying on the desk.
 export function drawNewspaper() {
   return texture(800, 560, (ctx, w, h) => {
     ctx.fillStyle = '#f1f1ee';

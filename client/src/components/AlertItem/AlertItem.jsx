@@ -1,5 +1,6 @@
 import './AlertItem.css';
 
+// "2026-12-15" -> "15 Dec" (or "–" when there is no date).
 function formatDate(iso) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }

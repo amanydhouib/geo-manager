@@ -1,5 +1,7 @@
+// Our small icon set as inline SVG paths (no icon library). <Icon name="alert" size={20} />
 import './Icon.css';
 
+// Icon name -> SVG path drawn on a 24x24 grid.
 const PATHS = {
   briefing: 'M4 5h16M4 12h16M4 19h10',
   visibility: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
@@ -27,6 +29,7 @@ const PATHS = {
   restore: 'M8 8h11v11H8zM5 16V5h11',
 };
 
+// One icon by name. It is decorative (hidden from screen readers): the text beside it carries the meaning.
 function Icon({ name, size = 18, className = '' }) {
   return (
     <svg

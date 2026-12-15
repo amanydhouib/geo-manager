@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 const CHROME = new THREE.MeshStandardMaterial({ color: '#d9dbe2', roughness: 0.18, metalness: 1 });
 
+// Draws on a canvas and turns it into a three.js texture.
 function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -52,6 +53,7 @@ export function buildFlipClock(label = ['08', '00']) {
   return group;
 }
 
+// A picture frame around a canvas picture.
 function frame(w, h, map) {
   const group = new THREE.Group();
   const wood = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, 0.025), new THREE.MeshStandardMaterial({ color: '#141418', roughness: 0.5 }));
@@ -85,6 +87,7 @@ function drawShapesPrint() {
   });
 }
 
+// The framed prints on the wall behind the desk.
 export function buildPrints() {
   const group = new THREE.Group();
   const poster = new THREE.TextureLoader().load('/stickers/poster-bauhaus.png');

@@ -20,7 +20,9 @@ const MUTED = '#5f6878';
 const LINE = '#e3e6ec';
 const ACCENT = '#1f6feb';
 
+// "42/100", or "–" when there is no number yet.
 const fmtValue = (k) => (k.value === null || k.value === undefined ? '–' : `${k.value}${k.unit}`);
+// "+3 pts" against last week, or nothing when there is no change.
 const fmtDelta = (k) => (k.delta === null || k.delta === undefined || k.delta === 0 ? '' : `${k.delta > 0 ? '+' : ''}${k.delta} ${k.deltaUnit}`.trim());
 
 // Builds { subject, html, text } from the office numbers. Exported so it can be tested alone.

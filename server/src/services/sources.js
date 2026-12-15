@@ -29,6 +29,7 @@ const PLATFORMS = [
   [/\bTimes Higher Education\b/i, 'timeshighereducation.com'],
 ];
 
+// "WWW.Example.com." -> "example.com"
 const clean = (d) => d.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
 
 // Every source one answer relies on, as a set of domains.
@@ -41,8 +42,10 @@ export function sourcesIn(answer) {
   return found;
 }
 
+// n out of d as a whole percentage (null when d is 0).
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
 
+// The pegboard: which sites the answers cite most, and on how many of them the business is missing.
 export async function sourcesData(brand) {
   const since = new Date(Date.now() - WINDOW_DAYS * DAY);
   const runs = await db().run.findMany({

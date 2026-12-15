@@ -5,6 +5,8 @@ import Matter from 'matter-js';
 const { Engine, Bodies, Body, Composite } = Matter;
 const TILE_COLORS = ['#a88bfa', '#ffd84d', '#f7a8d8', '#9be7c4', '#fafafa'];
 
+// Drops the solved word as physical letter tiles over the page; they fade away by themselves.
+// Returns stop(), to clear them early (e.g. when the page closes).
 export function startLetterRain(canvas, word) {
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio, 2);

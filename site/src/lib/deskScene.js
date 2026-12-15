@@ -6,6 +6,7 @@ import { buildDesk } from './deskBuild';
 import { setBookState, PAGE } from './deskBook';
 import { loadDiaryArt } from './diaryArt';
 
+// Timeline maths: clamp to 0..1, a smooth ease, and how far progress p is between a and b.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t) => t * t * (3 - 2 * t);
 const span = (p, a, b) => clamp((p - a) / (b - a));
@@ -17,6 +18,7 @@ export const STORY = { heroEnd: 0.1, approachEnd: 0.28, coverEnd: 0.4, diveEnd: 
 
 const LATIN = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '’“”→é';
 
+// Waits for the fonts and the diary cut-outs, so canvas pages are never drawn in a fallback font.
 export async function loadDeskFonts() {
   if (!document.fonts) { await loadDiaryArt(); return; }
   await Promise.all([
@@ -35,6 +37,8 @@ export async function loadDeskFonts() {
   await loadDiaryArt();
 }
 
+// The home page's 3D desk: renderer, lamp intro, and the camera path and page turns driven by
+// scroll progress. onPage tells React which page is open; onLit fires when the lamp is on.
 export function createDeskScene(host, content, { reduced, onPage, onLit }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));

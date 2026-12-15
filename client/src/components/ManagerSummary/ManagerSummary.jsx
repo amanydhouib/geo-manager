@@ -1,3 +1,5 @@
+// The top of the briefing: greeting, period, the manager's headline and summary, and how many
+// answers it is based on. Used by BriefingPage.
 import './ManagerSummary.css';
 
 function ManagerSummary({ greeting, periodLabel, headline, summary, runs }) {

@@ -4,6 +4,7 @@ import AccountScreen from '../AccountScreen/AccountScreen';
 import TextField from '../TextField/TextField';
 import './CreateBrandPage.css';
 
+// Text area -> list: one item per line or comma.
 const lines = (text) => text.split(/\n|,/).map((s) => s.trim()).filter(Boolean);
 
 // The placeholders, filled in for a quick demo ("Fill in the example").

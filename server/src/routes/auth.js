@@ -5,6 +5,7 @@ import { rateLimit } from '../middleware/rateLimit.js';
 
 // URLs only. Sign-in is limited per IP and per email to slow down password guessing.
 const router = Router();
+// Sign-in attempts are counted per IP and per email together.
 const emailKey = (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase()}`;
 
 router.post('/auth/signup', rateLimit({ max: 10, windowMs: 60 * 60_000, message: 'Too many sign-ups from here.' }), signUp);

@@ -2,16 +2,14 @@ import { useState, useEffect } from 'react';
 import NewsletterForm from '../NewsletterForm/NewsletterForm';
 import './NewsletterPigeon.css';
 
-const SEEN_KEY = 'newsletter-v1';
-
-// The newsletter pop-up: a pigeon flies up holding a card with the form on it. It comes once,
-// when the "Get your first briefing" section (#contact) is well in view, and never again after
-// Close it or Send. Pages without that section never show it.
+// The newsletter pop-up: a pigeon flies up holding a card with the form on it, every time the
+// site is opened, when the "Get your first briefing" section (#contact) is well in view. Once
+// closed it stays away until the next visit (nothing is remembered between visits).
+// Pages without that section never show it.
 function NewsletterPigeon({ copy }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (window.localStorage.getItem(SEEN_KEY)) return undefined;
     function onScroll() {
       const closing = document.getElementById('contact');
       if (closing && closing.getBoundingClientRect().top < window.innerHeight * 0.5) {
@@ -32,12 +30,7 @@ function NewsletterPigeon({ copy }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  function remember() {
-    window.localStorage.setItem(SEEN_KEY, String(Date.now()));
-  }
-
   function close() {
-    remember();
     setOpen(false);
   }
 
@@ -56,7 +49,7 @@ function NewsletterPigeon({ copy }) {
       <div className="newsletter-pigeon__bird">
         <img className="newsletter-pigeon__img" src={copy.image} alt={copy.imageAlt} />
         <div className="newsletter-pigeon__card">
-          <NewsletterForm copy={copy} onDone={remember} />
+          <NewsletterForm copy={copy} onDone={() => {}} />
         </div>
       </div>
     </div>

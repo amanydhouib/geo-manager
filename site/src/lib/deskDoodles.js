@@ -7,6 +7,8 @@ export const CRAYON = '#9a7cf4';
 export const BLUSH = '#ff9ec7';
 export const SUN = '#ffd84d';
 
+// A random-number generator that always gives the same numbers for the same seed, so the
+// hand-drawn marks look identical on every visit.
 export function seeded(seed) {
   let s = seed >>> 0;
   return () => {
@@ -35,12 +37,14 @@ export function wobble(ctx, pts, { rand, color = INK, width = 4, jitter = 2.4, p
   ctx.restore();
 }
 
+// Points along a straight line, for wobbly drawing.
 function segment(x1, y1, x2, y2, n = 10) {
   const pts = [];
   for (let i = 0; i <= n; i += 1) pts.push([x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]);
   return pts;
 }
 
+// A wobbly hand-drawn line.
 export function line(ctx, x1, y1, x2, y2, opts) {
   wobble(ctx, segment(x1, y1, x2, y2), opts);
 }
@@ -50,6 +54,7 @@ export function crayon(ctx, pts, rand, color = CRAYON, width = 10) {
   wobble(ctx, pts, { rand, color, width, jitter: 5, passes: 4, alpha: 0.45 });
 }
 
+// A hand-drawn circle around something, overshooting a little like a real pen.
 export function ring(ctx, cx, cy, rx, ry, opts, turns = 1.08) {
   const pts = [];
   const n = 40;
@@ -60,6 +65,7 @@ export function ring(ctx, cx, cy, rx, ry, opts, turns = 1.08) {
   wobble(ctx, pts, opts);
 }
 
+// A hand-drawn box.
 export function box(ctx, x, y, w, h, opts) {
   wobble(ctx, [...segment(x, y, x + w, y, 6), ...segment(x + w, y, x + w, y + h, 6), ...segment(x + w, y + h, x, y + h, 6), ...segment(x, y + h, x, y + 2, 6)], opts);
 }
@@ -78,6 +84,7 @@ export function marker(ctx, x, y, w, rand, color = 'rgba(168, 139, 250, 0.38)') 
   ctx.restore();
 }
 
+// A strip of translucent tape.
 export function tape(ctx, x, y, w, angle, color = 'rgba(168, 139, 250, 0.55)') {
   ctx.save();
   ctx.translate(x, y);
@@ -101,6 +108,7 @@ export function tape(ctx, x, y, w, angle, color = 'rgba(168, 139, 250, 0.55)') {
   ctx.restore();
 }
 
+// A faint coffee-cup ring.
 export function coffeeRing(ctx, cx, cy, r) {
   ctx.save();
   ctx.strokeStyle = 'rgba(120, 78, 40, 0.16)';
@@ -113,6 +121,7 @@ export function coffeeRing(ctx, cx, cy, r) {
   ctx.restore();
 }
 
+// A hand-drawn arrow from (x1, y1) to (x2, y2).
 export function arrow(ctx, x1, y1, x2, y2, rand) {
   const mx = (x1 + x2) / 2 + (y2 - y1) * 0.25;
   const my = (y1 + y2) / 2 - (x2 - x1) * 0.25;
@@ -128,6 +137,7 @@ export function arrow(ctx, x1, y1, x2, y2, rand) {
   line(ctx, x2, y2, x2 - Math.cos(a + 0.5) * 26, y2 - Math.sin(a + 0.5) * 26, o);
 }
 
+// The points of a five-pointed star.
 function starPts(cx, cy, r) {
   const pts = [];
   for (let i = 0; i <= 10; i += 1) {
@@ -138,6 +148,7 @@ function starPts(cx, cy, r) {
   return pts;
 }
 
+// A hand-drawn filled star.
 export function star(ctx, cx, cy, r, rand, fill = SUN) {
   ctx.save();
   ctx.fillStyle = fill;

@@ -41,6 +41,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS "NewsletterSubscriber_email_key" ON "Newslette
 let client = null;
 let mode = 'not connected';
 
+// Opens the database once at start-up (called by index.js) and returns the Prisma client.
 export async function connectDb() {
   if (client) return client;
   if (process.env.DATABASE_URL) {
@@ -68,11 +69,13 @@ export async function connectDb() {
   return client;
 }
 
+// The Prisma client for every query: db().user.findUnique(...), db().run.create(...)...
 export function db() {
   if (!client) throw new Error('Database not connected yet');
   return client;
 }
 
+// "postgresql" or "embedded postgresql", shown by GET /api/health.
 export function storageMode() {
   return mode;
 }

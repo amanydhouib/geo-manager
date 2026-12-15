@@ -19,6 +19,8 @@ function ActionPlanPage({ brand, onActionChanged }) {
   const [selectedId, setSelectedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getActions(brand.id)

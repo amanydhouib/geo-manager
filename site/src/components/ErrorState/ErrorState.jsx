@@ -1,3 +1,4 @@
+// Shown when the website could not load its words from the API: the message and "Try again".
 import './ErrorState.css';
 
 function ErrorState({ message, onRetry }) {

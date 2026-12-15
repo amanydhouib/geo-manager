@@ -7,8 +7,10 @@ import { actionView, windowStats } from './insights.js';
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 const COMPARE = 14 * DAY;
+// "15 Dec"
 const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+// Everything the calendar shows: tasks done per week next to the score, and before/after per task.
 export async function progressData(brand) {
   const now = Date.now();
   const [tracked, runs, actions] = await Promise.all([

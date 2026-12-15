@@ -12,6 +12,7 @@ async function brandsFor(brandId) {
   return brands;
 }
 
+// Checks the request body: a question of 3 to 300 characters and a known engine (default if none).
 function validate(body) {
   const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
   if (prompt.length < 3 || prompt.length > 300) {

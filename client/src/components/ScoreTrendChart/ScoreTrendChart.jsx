@@ -1,3 +1,5 @@
+// The visibility score week by week (Recharts line chart): the business against the leader.
+// Used by VisibilityPage.
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import './ScoreTrendChart.css';
 

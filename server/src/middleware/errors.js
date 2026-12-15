@@ -9,6 +9,7 @@ export class HttpError extends Error {
   }
 }
 
+// Any /api URL no route matched.
 export function notFound(req, res) {
   res.status(404).json({ error: { code: 'not_found', message: `No route for ${req.method} ${req.path}` } });
 }

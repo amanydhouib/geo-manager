@@ -1,6 +1,7 @@
 import DeltaBadge from '../DeltaBadge/DeltaBadge';
 import './ActionImpactTable.css';
 
+// "2026-12-15" -> "15 Dec", and a score or "–" when there were no answers that fortnight.
 const date = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const score = (s) => (s.visibility === null ? '–' : s.visibility);
 

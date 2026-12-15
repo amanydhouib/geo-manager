@@ -1,3 +1,4 @@
+// The checks on the business's website (fix / improve / OK) shown on the briefing.
 import Icon from '../Icon/Icon';
 import './SiteFindings.css';
 

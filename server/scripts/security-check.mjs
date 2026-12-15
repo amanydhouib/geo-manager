@@ -4,6 +4,8 @@ const BASE = process.env.BASE || 'http://localhost:4000/api';
 const ORIGIN = 'http://localhost:5173';
 let failures = 0;
 
+// A tiny "browser": keeps its own session cookie between requests, so each test user (a, b, anon)
+// acts like a separate person.
 function jar() {
   let cookie = '';
   return {
@@ -24,6 +26,7 @@ function jar() {
   };
 }
 
+// Prints PASS or FAIL for one check and counts the failures (the script exits with an error if any).
 function expect(label, got, want) {
   const ok = got === want;
   if (!ok) failures += 1;

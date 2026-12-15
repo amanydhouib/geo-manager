@@ -3,6 +3,7 @@ import './ActionList.css';
 const IMPACT_LABEL = { high: 'High', medium: 'Medium', low: 'Low' };
 const STATUS_LABEL = { todo: 'To do', in_progress: 'In progress', done: 'Done' };
 
+// "2026-12-15" -> "15 Dec" (or "–" when there is no date).
 function formatDate(iso) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }

@@ -33,6 +33,7 @@ const PHOTOS = {
   'rack-wire': '/stickers/rack-wire.png', 'cube-chrome': '/stickers/cube-chrome.png', 'shelf-acrylic': '/stickers/shelf-acrylic.png',
 };
 
+// Loads one image into the cache; a missing file is skipped, never an error.
 function load(name, src = `/diary/${name}.webp`) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -44,6 +45,7 @@ function load(name, src = `/diary/${name}.webp`) {
 }
 
 let loading = null;
+// Loads every gem, sequin, craft letter and photo once (later calls get the same promise).
 export function loadDiaryArt() {
   if (loading) return loading;
   const names = ['tag-blue'];
@@ -54,6 +56,7 @@ export function loadDiaryArt() {
   return loading;
 }
 
+// Read loaded images back from the cache by name.
 export const gemImage = (i) => cache.get(`gems/gem-${String(i).padStart(2, '0')}`);
 export const sequinImage = (i) => cache.get(`gems/sequin-${String(i % SEQUIN_COUNT).padStart(2, '0')}`);
 export const tagImage = () => cache.get('tag-blue');
@@ -77,6 +80,7 @@ export function stick(ctx, img, x, y, h, angle = 0, { shadow = 0.28 } = {}) {
   return w;
 }
 
+// One item from a list, chosen with the seeded random function.
 export function pick(list, rand) {
   return list[Math.floor(rand() * list.length) % list.length];
 }

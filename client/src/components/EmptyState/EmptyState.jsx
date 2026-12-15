@@ -1,3 +1,4 @@
+// Shown when a page loaded fine but has nothing to show yet (e.g. a new business with no runs).
 import './EmptyState.css';
 
 function EmptyState({ title, message }) {

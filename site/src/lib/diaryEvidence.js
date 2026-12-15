@@ -50,6 +50,8 @@ function receipt(ctx, items, x, y, w, angle, rand, mark = () => false) {
   return y + h;
 }
 
+// The right-hand page for each step: ask (questions), read (an answer), brief (the memo),
+// act (the tasks), track (the chart).
 function questions(ctx, w, e, rand) {
   const [q1, q2, q3, q4] = e.items;
   scrap(ctx, LEFT - 20, 230, 640, 110, -0.03, PAPERS.white, rand, { ruled: true });
@@ -161,6 +163,7 @@ function chart(ctx, w, e, rand) {
 
 const KINDS = { questions, answer, memo, tasks, chart };
 
+// Draws the right-hand page for one step, chosen by evidence.kind.
 export function drawEvidence(ctx, w, h, evidence, rand) {
   const draw = KINDS[evidence.kind];
   if (draw) draw(ctx, w, evidence, rand);

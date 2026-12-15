@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './WordSearch.css';
 
+// Every grid cell on the straight line from the first click to the second ("row-col" keys).
 function cellsBetween([r1, c1], [r2, c2]) {
   const dr = Math.sign(r2 - r1);
   const dc = Math.sign(c2 - c1);
@@ -8,6 +9,7 @@ function cellsBetween([r1, c1], [r2, c2]) {
   return Array.from({ length: steps + 1 }, (_, i) => `${r1 + dr * i}-${c1 + dc * i}`);
 }
 
+// true when two [row, col] cells are the same.
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 
 // Click the first letter of a word, then its last. Found words strike through.

@@ -1,5 +1,6 @@
 import './RunHistory.css';
 
+// When a call was made, e.g. "15 Dec, 14:05".
 function formatTime(iso) {
   return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }

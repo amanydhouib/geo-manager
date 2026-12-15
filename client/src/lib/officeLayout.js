@@ -64,6 +64,7 @@ export const STATIONS = [
   },
 ];
 
+// One station by id ("briefing", "actions"...).
 export function stationById(id) {
   return STATIONS.find((s) => s.id === id);
 }

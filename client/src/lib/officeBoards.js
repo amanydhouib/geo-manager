@@ -14,6 +14,7 @@ const HAND = '"Caveat", "Comic Sans MS", cursive';
 const SANS = '"Inter", system-ui, sans-serif';
 const DISPLAY = '"Anton", Impact, sans-serif';
 
+// Draws on a fresh canvas and turns it into a three.js texture for a board.
 function texture(w, h, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -26,6 +27,7 @@ function texture(w, h, draw) {
 }
 
 // Word-wraps text into lines that fit maxWidth; returns the y after the last line.
+// Writes text that wraps inside maxWidth, at most maxLines lines; returns where it stopped.
 function wrap(ctx, text, x, y, maxWidth, lineHeight, maxLines = 99) {
   const words = text.split(' ');
   let line = '';
@@ -52,6 +54,7 @@ function wrap(ctx, text, x, y, maxWidth, lineHeight, maxLines = 99) {
 const STATUS_COLUMN = { todo: 0, in_progress: 1, done: 2 };
 const NOTE_COLORS = ['#ffe680', '#ffc9a8', '#c9f0b4', '#bfe3ff'];
 
+// The memo on the table: this week's headline and the top tasks (Briefing station).
 export function drawMemo(briefing) {
   return texture(660, 860, (ctx, w, h) => {
     ctx.fillStyle = '#fffdf6';
@@ -82,6 +85,7 @@ export function drawMemo(briefing) {
   });
 }
 
+// Sticky notes on the whiteboard, one per task, in to do / in progress / done columns.
 export function drawWhiteboard(actions) {
   return texture(1200, 700, (ctx, w, h) => {
     ctx.fillStyle = '#fbfcfd';
@@ -124,6 +128,7 @@ export function drawWhiteboard(actions) {
   });
 }
 
+// The TV: the visibility score as a line over the last weeks, and the current number.
 export function drawTv(trend, score) {
   return texture(1120, 630, (ctx, w, h) => {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -185,6 +190,7 @@ export function drawTv(trend, score) {
   });
 }
 
+// The wall calendar: this month with the tasks' due dates marked.
 export function drawCalendar(actions, period) {
   return texture(550, 650, (ctx, w, h) => {
     ctx.fillStyle = '#fffdf6';
@@ -224,6 +230,7 @@ export function drawCalendar(actions, period) {
   });
 }
 
+// The lounge posters: share of voice per brand as big bars.
 export function drawPosters(shareOfVoice) {
   return texture(1100, 650, (ctx, w, h) => {
     ctx.fillStyle = '#12202a';
@@ -255,6 +262,7 @@ export function drawPosters(shareOfVoice) {
 
 // The pegboard: a title card and the five sites engines cite most, each pinned on a card.
 // `colors` are the palette's pegboard colours (three.js can't read the CSS tokens).
+// The pegboard: one card per site the engines cite most.
 export function drawPegboard(sources, colors) {
   return texture(1024, 744, (ctx, w, h) => {
     ctx.fillStyle = colors.pegboard;
@@ -305,6 +313,7 @@ export function drawPegboard(sources, colors) {
 }
 
 // The booth's screen: the question, the answer streaming in, and the verdict stamp.
+// The screen inside the phone booth: the live answer as it streams, then the verdict stamp.
 export function drawBoothScreen({ prompt, text, status, analysis }) {
   return texture(1000, 660, (ctx, w, h) => {
     ctx.fillStyle = '#0b1217';

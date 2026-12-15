@@ -30,6 +30,8 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
   const [engineId, setEngineId] = useState(null);
   const [reload, setReload] = useState(0); // bumped when a weekly check finishes
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getPrompts(brand.id)

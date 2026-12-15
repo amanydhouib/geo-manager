@@ -1,6 +1,7 @@
 // Request-body checks. Every field is checked for type and length; anything else is ignored.
 import { HttpError } from '../middleware/errors.js';
 
+// A required (or optional) text field, trimmed, with a min and max length.
 export function text(value, field, { min = 1, max = 200, optional = false } = {}) {
   const v = typeof value === 'string' ? value.trim() : '';
   if (!v && optional) return '';
@@ -12,8 +13,10 @@ export function text(value, field, { min = 1, max = 200, optional = false } = {}
 
 // Guest (demo) accounts get an address on this reserved domain, so nobody can sign up with one.
 export const GUEST_DOMAIN = 'guest.invalid';
+// true for the made-up addresses of guest (demo) accounts.
 export const isGuestEmail = (value) => String(value || '').endsWith(`@${GUEST_DOMAIN}`);
 
+// A valid email address, lower-cased. Guest addresses are refused.
 export function email(value) {
   const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || isGuestEmail(v)) {
@@ -22,6 +25,7 @@ export function email(value) {
   return v;
 }
 
+// 10 to 128 characters, and not the same as the email address.
 export function password(value, emailAddress) {
   const v = typeof value === 'string' ? value : '';
   if (v.length < 10 || v.length > 128) {
@@ -43,6 +47,7 @@ export function domain(value) {
   return v;
 }
 
+// A list of short texts (aliases, competitors...), trimmed, without duplicates, at most `max` items.
 export function list(value, field, { max = 10, itemMax = 120 } = {}) {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new HttpError(400, 'invalid_' + field, `${field} must be a list.`);
@@ -52,6 +57,7 @@ export function list(value, field, { max = 10, itemMax = 120 } = {}) {
   return [...new Set(items)];
 }
 
+// A value that must be one of a fixed set (e.g. a task status: todo, in_progress, done).
 export function oneOf(value, field, options) {
   if (!options.includes(value)) throw new HttpError(400, 'invalid_' + field, `${field} must be one of: ${options.join(', ')}.`);
   return value;

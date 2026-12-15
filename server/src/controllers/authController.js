@@ -6,6 +6,7 @@ import { randomToken, sha256 } from '../lib/tokens.js';
 import { setSessionCookie, clearSessionCookie, sessionLifetimeMs } from '../lib/cookies.js';
 import * as check from '../lib/validate.js';
 
+// "Amany Dhouib" -> "AD": the letters shown in the round account button.
 function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 }
@@ -20,6 +21,7 @@ async function startSession(res, userId, remember) {
   setSessionCookie(res, token, { remember });
 }
 
+// What GET /api/session returns: the user (guests get email null) and every business they belong to.
 async function sessionPayload(user) {
   const memberships = await db().membership.findMany({
     where: { userId: user.id },

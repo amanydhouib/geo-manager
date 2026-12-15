@@ -14,14 +14,17 @@ import nodemailer from 'nodemailer';
 const OUTBOX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.data', 'outbox');
 let transport = null;
 
+// "smtp" when a mail server is set, otherwise "outbox" (shown by GET /api/health).
 export function mailMode() {
   return process.env.SMTP_HOST ? 'smtp' : 'outbox';
 }
 
+// Makes user text safe inside HTML: < > & " ' become entities, so a name can't inject tags.
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+// "ALS briefing: 42/100" -> "als-briefing-42-100", for the outbox file name.
 const slug = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 
 // to: one address or a list. html and text: the same message, rich and plain.

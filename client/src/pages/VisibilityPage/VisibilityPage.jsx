@@ -16,6 +16,8 @@ function VisibilityPage({ brand }) {
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getVisibility(brand.id)

@@ -1,10 +1,13 @@
 // Splits answer text into plain and brand-mention segments, so a streaming answer can be
 // highlighted as it arrives. Same matching rules as the server's mentionService.
 
+// Makes a name safe to put inside a regular expression ("C++" -> "C\+\+").
 function escape(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Returns segments in order: { text, brand } where brand is null for plain text. Longest names
+// are matched first, so "SMU Business School" wins over "SMU".
 export function splitMentions(text, brands) {
   if (!brands || brands.length === 0 || !text) return text ? [{ start: 0, text, brand: null }] : [];
   const hits = [];

@@ -18,6 +18,8 @@ function TeamDialog({ brand, onClose }) {
   const [formError, setFormError] = useState(null);
   const isOwner = brand.role === 'owner';
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getMembers(brand.id)

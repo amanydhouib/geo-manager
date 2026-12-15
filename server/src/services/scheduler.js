@@ -28,6 +28,7 @@ export function lastSlot(now = new Date()) {
   return slot;
 }
 
+// Runs every 10 minutes: queues a check for each business that is due.
 async function tick() {
   const slot = lastSlot();
   // Real businesses with at least one question and no scheduled check since the slot.
@@ -50,6 +51,7 @@ async function tick() {
   }
 }
 
+// Called once by index.js after the server starts listening.
 export function startScheduler() {
   if (process.env.WEEKLY_CHECKS === 'off') {
     console.log('Weekly checks: off (WEEKLY_CHECKS=off).');

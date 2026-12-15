@@ -8,10 +8,12 @@ const COLORS = {
   ink: '#2f2f2f', chocolate: '#502b1a', cheek: '#ff8fb8',
 };
 
+// The glossy toy plastic: a coloured material with a clear coat.
 function vinyl(color, extra = {}) {
   return new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, ...extra });
 }
 
+// A sphere mesh placed at (x, y, z): heads, eyes, cheeks...
 function sphere(r, material, x = 0, y = 0, z = 0, seg = 40) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, seg), material);
   m.position.set(x, y, z);
@@ -48,6 +50,7 @@ function addFace(group, { y = 0.15, spread = 0.26, size = 0.17, z = 0.82, smile 
   return eyes;
 }
 
+// Maestro, the manager: the cast's leader.
 function maestro() {
   const group = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 0.55, 12, 40), vinyl(COLORS.lavender));
@@ -70,6 +73,7 @@ function maestro() {
   return { group, eyes };
 }
 
+// Pip, Zuzu and Orbit stand for the AI engines; Bea is the brand.
 function pip() {
   const group = new THREE.Group();
   group.add(sphere(0.9, vinyl(COLORS.pink)));
@@ -140,6 +144,7 @@ export const CAST_BUILDERS = {
   bea: { build: bea, shape: 'circle', size: 0.6 },
 };
 
+// Soft studio lights so the vinyl shines the same wherever the cast is shown.
 export function addCastLights(scene) {
   scene.add(new THREE.HemisphereLight('#ffffff', '#b9a6f5', 1.4));
   const key = new THREE.DirectionalLight('#ffffff', 2.2);

@@ -13,11 +13,14 @@ import OfficeTeaser from '../../components/OfficeTeaser/OfficeTeaser';
 import ClosingCall from '../../components/ClosingCall/ClosingCall';
 import './HomePage.css';
 
+// The home page: loads its words from GET /api/site/home, then shows the desk story and the sections.
 function HomePage({ site }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getHome()

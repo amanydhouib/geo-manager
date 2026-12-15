@@ -89,8 +89,11 @@ function rng(seed) {
   };
 }
 
+// Keeps a probability between 3% and 95%.
 const clamp = (v) => Math.max(0.03, Math.min(0.95, v));
 
+// Writes one made-up engine answer for the sample office: picks which schools are named and in
+// what order (SMU more often once tasks are done), in English or French, like a real answer.
 function buildAnswer(rand, prompt, lang, engine, smu, liftDone, at) {
   // Who is named, each with a weight for the order.
   const picks = SCHOOLS.filter((s) => rand() < s[2]).map((s) => ({ name: s[0], line: lang === 'fr' ? s[4] : s[3], w: rand() + s[2] }));
@@ -134,6 +137,8 @@ function buildAnswer(rand, prompt, lang, engine, smu, liftDone, at) {
   return parts.join('\n');
 }
 
+// Creates the whole SMU sample office for a user in one transaction: the business, competitors,
+// questions, tasks and 8 weeks of sample answers.
 export async function createSampleOffice(userId) {
   const now = Date.now();
   ACTIONS.forEach((a) => { if (a.doneDays !== undefined) a.doneAt = now + a.doneDays * DAY; });

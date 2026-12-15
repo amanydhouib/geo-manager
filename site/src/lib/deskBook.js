@@ -10,6 +10,7 @@ const BLOCK_H = 0.028;
 const GAP = 0.0016;
 const SEGMENTS = 28;
 
+// The paper material for one side of a page.
 function pageMaterial(map) {
   return new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
 }
@@ -51,6 +52,7 @@ function bendStrip(s, w, theta, beta, lift) {
   s.mesh.geometry.computeVertexNormals();
 }
 
+// One page (two sides) that can bend as it turns around the spine.
 function leaf(w, h, frontMap, backMap, rightY, leftY, bend) {
   const front = strip(w, h, 1, pageMaterial(frontMap));
   const back = strip(w, h, -1, pageMaterial(backMap));
@@ -72,6 +74,7 @@ export function setLeafTurn(l, turn) {
   bendStrip(l.back, l.w, theta, beta, lift);
 }
 
+// The stacked page edges seen on the side of the closed book.
 function edgeTexture() {
   const c = document.createElement('canvas');
   c.width = 8;
@@ -86,6 +89,7 @@ function edgeTexture() {
   return t;
 }
 
+// The process book: leather cover and the five leaves, each with its diary page drawn on.
 export function buildBook(content) {
   const group = new THREE.Group();
   const leather = new THREE.MeshPhysicalMaterial({ color: '#3d171b', roughness: 0.55, clearcoat: 0.4, clearcoatRoughness: 0.5 });

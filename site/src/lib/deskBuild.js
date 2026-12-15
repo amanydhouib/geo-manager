@@ -13,12 +13,14 @@ const INK = new THREE.MeshPhysicalMaterial({ color: '#25262c', roughness: 0.35, 
 export const BOOK_AT = new THREE.Vector3(0.3, 0, 0.12);
 const LAMP_HEAD = new THREE.Vector3(0.18, 0.56, -0.24);
 
+// Lets a mesh cast and receive shadows.
 function shadowed(mesh) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
 }
 
+// A thin cylinder from point a to point b (the lamp's arms).
 function rodBetween(a, b, radius, material) {
   const dir = new THREE.Vector3().subVectors(b, a);
   const rod = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dir.length(), 16), material));
@@ -27,6 +29,7 @@ function rodBetween(a, b, radius, material) {
   return rod;
 }
 
+// The desk lamp, aimed at the book; its light is what flickers on in the intro.
 function buildLamp(target) {
   const lamp = new THREE.Group();
   const base = new THREE.Vector3(-0.32, 0, -0.5);
@@ -62,6 +65,7 @@ function buildLamp(target) {
   return { group: lamp, spot, bulbMat };
 }
 
+// The desk phone.
 function buildPhone() {
   const phone = new THREE.Group();
   const body = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.07, 0.21), LAVENDER));
@@ -99,6 +103,7 @@ function buildPhone() {
   return { group: phone, receiver };
 }
 
+// The coffee mug.
 function buildMug() {
   const mug = new THREE.Group();
   const ceramic = new THREE.MeshPhysicalMaterial({ color: '#f3f3f5', roughness: 0.25, clearcoat: 1 });
@@ -118,6 +123,7 @@ function buildMug() {
   return mug;
 }
 
+// A flat sheet lying on the desk (note, newspaper) with a canvas picture on it.
 function flat(w, d, map, y = 0.0015) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }));
   m.rotation.x = -Math.PI / 2;
@@ -127,6 +133,7 @@ function flat(w, d, map, y = 0.0015) {
   return m;
 }
 
+// Puts the desk together: walnut top, lamp, phone, mug, note, Gazette, Maestro and the book.
 export function buildDesk(content) {
   const root = new THREE.Group();
 

@@ -58,8 +58,10 @@ export const ENGINES = {
 
 // Engines that need a key, and the key's name in server/.env.
 const KEYS = { claude: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY' };
+// true when the engine needs no key (local) or its key is in .env.
 const hasKey = (engine) => !KEYS[engine] || Boolean(process.env[KEYS[engine]]);
 
+// The engine the booth picks first: DEFAULT_ENGINE, else Claude if its key is set, else the local model.
 export function defaultEngine() {
   const wanted = process.env.DEFAULT_ENGINE;
   if (ENGINES[wanted]) return wanted;
@@ -91,6 +93,7 @@ export function assertEngineReady(engine) {
   }
 }
 
+// Claude through the official SDK, streamed. effort "low" keeps answers quick and cheap.
 async function askClaude({ prompt, system, onText, signal }) {
   if (!anthropic) anthropic = new Anthropic();
   const stream = anthropic.beta.messages.stream(
@@ -233,8 +236,12 @@ export async function warmUpLocal() {
 
 // onText(chunk) is called for every piece of answer text as it arrives.
 // hint: extra background added to the system prompt (sample office only, see above).
+// Engine id -> the function that asks it.
 const ASK = { local: askLocal, gemini: askGemini, claude: askClaude };
 
+// The one entry point the rest of the server uses: asks the chosen engine with our system prompt
+// (plus the demo hint in the sample office). onText receives each piece of the answer as it
+// streams; the promise resolves with { answer, status, model } (status: complete or truncated).
 export function askEngine({ engine, prompt, onText = () => {}, signal, hint }) {
   const system = hint ? `${SYSTEM}\n\n${hint}` : SYSTEM;
   return ASK[engine]({ prompt, system, onText, signal });

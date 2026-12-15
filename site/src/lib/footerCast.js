@@ -8,6 +8,8 @@ const ORDER = ['maestro', 'pip', 'zuzu', 'orbit', 'bea'];
 const SPACING = 2.7;
 const ROW_W = SPACING * (ORDER.length - 1) + 2.6;
 
+// The five toys standing in the footer: they bob, watch the pointer and hop when touched.
+// Returns { dispose }.
 export function createFooterCast(host, { reduced }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));

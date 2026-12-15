@@ -6,8 +6,11 @@ import { drawMemo, drawWhiteboard, drawTv, drawCalendar, drawPosters, drawPegboa
 import { STATIONS, INTRO_VIEW } from './officeLayout';
 
 const FLY_MS = 1500;
+// Ease-in-out: camera flights start and end slowly.
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+// Creates the renderer, lights, room and camera inside `host`, starts the animation loop and
+// returns the controller: flyTo, setBoards, setBoothScreen, setPanelOffset, setInteractive, dispose.
 export function createOfficeScene(host, { onFlyChange, palette }) {
   setBoardsAccent(palette.accent);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -50,6 +53,7 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
   let interactive = true;
   let offset = { current: 0, goal: 0 };
 
+  // Swaps a board's picture (and frees the old one from GPU memory).
   const set = (mesh, tex) => {
     if (mesh.material.map) mesh.material.map.dispose();
     mesh.material.map = tex;
@@ -67,6 +71,7 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
     boothDrawnAt = now;
   }
 
+  // Redraws every board from the latest data (called when the briefing or tasks change).
   function setBoards({ briefing, actions, sources }) {
     const score = briefing.kpis.find((k) => k.id === 'visibility');
     set(boards.memo, drawMemo(briefing));
@@ -77,6 +82,7 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
     if (sources) set(boards.pegboard, drawPegboard(sources, palette.materials));
   }
 
+  // Moves the camera to a station's view (or jumps there with instant).
   function flyTo(view, { instant = false } = {}) {
     const to = { pos: new THREE.Vector3(...view.position), target: new THREE.Vector3(...view.target) };
     look = { yaw: 0, pitch: 0, zoom: 1 };
@@ -114,6 +120,7 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
   window.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
 
+  // Keeps the picture sharp and undistorted when the window or panel changes size.
   function resize() {
     const w = host.clientWidth;
     const h = host.clientHeight;
@@ -146,6 +153,7 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
 
   const offsetVec = new THREE.Vector3();
   let frame = 0;
+  // Runs every frame (~60 times a second): moves the camera, turns the fan, draws, places hotspots.
   function tick(now) {
     frame = requestAnimationFrame(tick);
     if (flight) {

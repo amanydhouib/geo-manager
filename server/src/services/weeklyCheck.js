@@ -25,6 +25,7 @@ import { saveRun } from './runStore.js';
 import { DEMO_HINT, DEMO_HINT_TAG } from './sampleOffice.js';
 import { sendBriefingEmail } from './briefingEmail.js';
 
+// Reads a whole number from .env, kept between min and max (fallback if missing or not a number).
 const intEnv = (name, min, max, fallback) => {
   const n = Number.parseInt(process.env[name], 10);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -39,6 +40,7 @@ const PAUSE_MS = { gemini: 6500 };
 
 const ACTIVE = ['queued', 'running'];
 let queue = Promise.resolve(); // the chain of checks waiting their turn
+// Waits ms milliseconds.
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The engines that can answer right now (Ollama running, API keys set).

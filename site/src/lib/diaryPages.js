@@ -15,8 +15,10 @@ export const PAGE_H = 1260;
 const FIRST_RULE = 190;
 const ROW = 64;
 const LEFT = 140;
+// The y position of ruled line i.
 const rule = (i) => FIRST_RULE + i * ROW;
 
+// Draws a page on a canvas and turns it into a three.js texture.
 function texture(draw) {
   const canvas = document.createElement('canvas');
   canvas.width = PAGE_W;

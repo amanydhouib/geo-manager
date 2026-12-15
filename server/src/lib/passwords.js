@@ -8,18 +8,22 @@ const P = 1;
 const KEY_LEN = 64;
 const MAXMEM = 128 * N * R * 2;
 
+// Runs scrypt: turns a password + salt into a 64-byte key. The same inputs always give the same key.
 function derive(password, salt, n, r, p) {
   return new Promise((resolve, reject) => {
     scrypt(password.normalize('NFKC'), salt, KEY_LEN, { N: n, r, p, maxmem: MAXMEM }, (err, key) => (err ? reject(err) : resolve(key)));
   });
 }
 
+// For sign-up: a new random salt, then scrypt. The result is the only thing stored in User.passwordHash.
 export async function hashPassword(password) {
   const salt = randomBytes(16);
   const key = await derive(password, salt, N, R, P);
   return ['scrypt', N, R, P, salt.toString('base64url'), key.toString('base64url')].join('$');
 }
 
+// For sign-in: redo scrypt with the stored salt and settings, then compare in constant time
+// (timingSafeEqual), so the comparison speed gives nothing away.
 export async function verifyPassword(password, stored) {
   const [algo, n, r, p, salt, hash] = String(stored).split('$');
   if (algo !== 'scrypt' || !salt || !hash) return false;

@@ -1,3 +1,5 @@
+// The visibility score per engine (ChatGPT, Gemini...) as bars, with the change since last week.
+// Used by VisibilityPage.
 import DeltaBadge from '../DeltaBadge/DeltaBadge';
 import './EngineBreakdown.css';
 

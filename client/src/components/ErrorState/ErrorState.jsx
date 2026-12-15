@@ -1,3 +1,4 @@
+// Shown when an API call failed: the server's message and, if given, a "Try again" button.
 import Icon from '../Icon/Icon';
 import './ErrorState.css';
 

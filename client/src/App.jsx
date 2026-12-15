@@ -22,6 +22,7 @@ const PALETTE_KEY = 'palette-v2';
 const BRAND_KEY = 'active-brand';
 const PHONE_QUERY = '(max-width: 767px)';
 
+// Reads a saved choice from localStorage; falls back when missing, invalid or storage is blocked.
 function read(key, fallback, valid = () => true) {
   try {
     const v = localStorage.getItem(key);
@@ -49,6 +50,8 @@ function App() {
     return getSession().then(setSession).catch((err) => setError(err.message));
   }
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getSession()

@@ -68,6 +68,7 @@ export const PALETTES = {
   },
 };
 
+// A palette by id, or the default (Night shift) when the id is unknown.
 export function paletteById(id) {
   return PALETTES[id] || PALETTES[DEFAULT_PALETTE];
 }

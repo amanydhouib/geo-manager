@@ -4,6 +4,7 @@
 import { appUrl } from '../config.js';
 import * as content from '../content/siteContent.js';
 
+// Adds the links to the office, so they always match this server's config.
 const withLinks = (site) => ({ ...site, appUrl, signUpUrl: `${appUrl}/?mode=signup` });
 
 // GET /api/site -> name, contacts, navigation, newsletter copy, links to the office

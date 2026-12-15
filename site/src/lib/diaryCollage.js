@@ -31,6 +31,7 @@ export function wobble(ctx, pts, rand, color, width = 4, jitter = 3, alpha = 1) 
   ctx.restore();
 }
 
+// n + 1 points evenly spaced on a straight line, for the wobbly pen to follow.
 export const seg = (x1, y1, x2, y2, n = 12) => Array.from({ length: n + 1 }, (_, i) => [x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]);
 
 // A loop drawn around something, overshooting where the pen comes back.
@@ -53,6 +54,7 @@ export function crayon(ctx, pts, rand, color, width = 14) {
   }
 }
 
+// A curved hand-drawn arrow; bend = how much it curves.
 export function arrow(ctx, x1, y1, x2, y2, rand, color, bend = 0.3) {
   const mx = (x1 + x2) / 2 + (y2 - y1) * bend;
   const my = (y1 + y2) / 2 - (x2 - x1) * bend;
@@ -67,6 +69,7 @@ export function arrow(ctx, x1, y1, x2, y2, rand, color, bend = 0.3) {
   wobble(ctx, seg(x2, y2, x2 - Math.cos(a + 0.55) * 24, y2 - Math.sin(a + 0.55) * 24, 4), rand, color, 4, 2);
 }
 
+// Small doodles: a star, a heart, tally marks.
 export function starDoodle(ctx, cx, cy, r, rand, color) {
   const pts = [];
   for (let i = 0; i <= 10; i += 1) {
@@ -112,6 +115,7 @@ export function eyes(ctx, x, y, gap, r, color) {
 
 // The pen font has no accented letters: write the plain letter, then add the accent by hand.
 const ACCENTS = { '\u0301': [-0.04, 0.08], '\u0300': [0.04, -0.08] };
+// Adds the accents by hand (é, è...) since the handwriting font has none.
 function accents(ctx, text, size) {
   let drawn = '';
   [...text.normalize('NFD')].forEach((ch) => {
@@ -205,6 +209,7 @@ export function scrap(ctx, x, y, w, h, angle, fill, rand, { ruled = false, rough
   ctx.restore();
 }
 
+// A strip of washi tape.
 export function washi(ctx, x, y, w, angle, color, rand) {
   ctx.save();
   ctx.translate(x, y);
@@ -326,6 +331,7 @@ export function stamp(ctx, text, x, y, angle, color, rand) {
   ctx.restore();
 }
 
+// A coffee stain on the page.
 export function coffeeStain(ctx, cx, cy, r) {
   ctx.save();
   ctx.strokeStyle = 'rgba(120, 78, 40, 0.18)';

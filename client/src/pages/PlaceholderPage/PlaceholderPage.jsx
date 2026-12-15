@@ -1,3 +1,4 @@
+// Shown for a station whose panel is not built yet (StationContent falls back to it).
 import EmptyState from '../../components/EmptyState/EmptyState';
 import './PlaceholderPage.css';
 

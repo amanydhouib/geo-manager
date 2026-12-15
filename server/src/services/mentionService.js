@@ -23,12 +23,14 @@ export function findMentions(answer, brands) {
   return spans.sort((a, b) => a.start - b.start);
 }
 
+// The whole line of the answer where a name was found.
 function lineAt(answer, index) {
   const start = answer.lastIndexOf('\n', index) + 1;
   const end = answer.indexOf('\n', index);
   return answer.slice(start, end === -1 ? answer.length : end);
 }
 
+// Recommended = named inside a numbered or bulleted list item, or in **bold**.
 function isRecommended(answer, spans) {
   return spans.some((s) => {
     const line = lineAt(answer, s.start);
@@ -38,6 +40,8 @@ function isRecommended(answer, spans) {
   });
 }
 
+// The verdict for one answer: was the business named, at which position among the tracked brands,
+// was it recommended, and the order of every tracked brand named.
 export function analyzeAnswer(answer, brands) {
   const spans = findMentions(answer, brands);
   const order = [];

@@ -5,6 +5,7 @@ import './WeeklyCheck.css';
 const POLL_MS = 3000;
 const ENGINE_NAMES = { local: 'Local AI', gemini: 'Gemini', claude: 'Claude' };
 
+// A date as "Mon 15 Dec, 07:00".
 function when(iso) {
   return new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
@@ -20,6 +21,8 @@ function WeeklyCheck({ brandId, onFinished }) {
   const latest = info?.checks[0] || null;
   const isActive = latest?.status === 'queued' || latest?.status === 'running';
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getChecks(brandId)

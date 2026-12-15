@@ -9,6 +9,7 @@ const BODIES = {
   bea: <><ellipse cx="60" cy="84" rx="34" ry="36" /><path d="M38 50 L44 28 L52 44 L60 22 L68 44 L76 28 L82 50 Z" className="staff-portrait__solid" /></>,
 };
 
+// One portrait as SVG; the cross-hatching pattern id is unique per member.
 function StaffPortrait({ id }) {
   const hatch = `hatch-${id}`;
   return (

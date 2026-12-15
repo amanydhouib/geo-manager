@@ -29,6 +29,7 @@ const copy = mkdtempSync(path.join(tmpdir(), 'geo-db-'));
 cpSync(live, copy, { recursive: true });
 const db = new PGlite(copy);
 
+// Makes one row safe and short to print: secrets become "(hidden)", dates and long text are trimmed.
 function clean(row, table) {
   const out = {};
   for (const [k, v] of Object.entries(row)) {

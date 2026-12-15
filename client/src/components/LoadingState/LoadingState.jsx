@@ -1,3 +1,5 @@
+// Shown while a page waits for the API: grey placeholder bars (a "skeleton") and a label for
+// screen readers.
 import './LoadingState.css';
 
 function LoadingState({ label = 'Loading' }) {

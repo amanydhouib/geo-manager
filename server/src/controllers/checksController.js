@@ -3,6 +3,7 @@
 import { listChecks, startCheck, RUNS_PER_PROMPT } from '../services/weeklyCheck.js';
 import { lastSlot } from '../services/scheduler.js';
 
+// The fields of a Check the app needs (emailedAt becomes a simple yes/no).
 const view = (c) => ({
   id: c.id, trigger: c.trigger, status: c.status, engines: c.engines,
   runsPlanned: c.runsPlanned, runsDone: c.runsDone, runsFailed: c.runsFailed,

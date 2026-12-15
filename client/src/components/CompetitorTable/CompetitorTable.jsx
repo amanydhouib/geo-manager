@@ -1,3 +1,5 @@
+// The lounge panel's ranking table: every tracked brand with its share of voice, mention rate
+// and change since last week. Used by CompetitorsPage; rows come from GET /competitors.
 import DeltaBadge from '../DeltaBadge/DeltaBadge';
 import './CompetitorTable.css';
 

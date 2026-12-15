@@ -8,6 +8,8 @@ import { shortNameFor, verifyRecord } from '../services/brandService.js';
 import { starterActions } from '../services/starterPlan.js';
 import { createSampleOffice } from '../services/sampleOffice.js';
 
+// One business as the app sees it: its details, the caller's role, and the DNS record to add
+// if the domain is not verified yet.
 function brandView(brand, role) {
   return {
     id: brand.id,

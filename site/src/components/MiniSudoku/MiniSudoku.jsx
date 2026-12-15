@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './MiniSudoku.css';
 
 const N = 6;
+// A cell's key, "row-col".
 const keyOf = (r, c) => `${r}-${c}`;
 
 // True when the value at (r, c) repeats in its row, column or 2x3 box.

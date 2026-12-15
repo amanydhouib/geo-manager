@@ -10,6 +10,7 @@ const WEEK = 7 * DAY;
 const IMPACT = { high: 0, medium: 1, low: 2 };
 const STATUS = { in_progress: 0, todo: 1, done: 2 };
 
+// Small formatters: "15 Dec", "2026-12-15", a percentage, and a run's list of mentions.
 const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const iso = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
@@ -25,6 +26,8 @@ function runScore(run, brandId, isBrand) {
   return w * (isBrand ? (run.recommended ? 1 : 0.8) : 0.9);
 }
 
+// All the numbers for one set of runs (one week, one engine...): visibility, share of voice per
+// brand, recommended rate, mention rate, average position. tracked[0] is always the business itself.
 export function windowStats(runs, tracked) {
   const n = runs.length;
   const brand = tracked[0];
@@ -45,9 +48,12 @@ export function windowStats(runs, tracked) {
   };
 }
 
+// Change since last week, one decimal (null when either week has no number).
 const delta = (now, before) => (now === null || before === null ? null : Math.round((now - before) * 10) / 10);
+// "up", "down" or "flat" for the arrow; lowerIsBetter flips it (a lower average position is good).
 const trendOf = (d, lowerIsBetter = false) => (d === null ? 'flat' : d === 0 ? 'flat' : (d > 0) !== lowerIsBetter ? 'up' : 'down');
 
+// The four key numbers on the briefing, each with last week's change and an explanation.
 function kpis(cur, prev, shortName, brandId) {
   const rows = [
     ['visibility', 'Visibility score', cur.visibility, prev.visibility, '/100', 'pts', `Share of runs mentioning ${shortName}, weighted by position`],
@@ -61,6 +67,7 @@ function kpis(cur, prev, shortName, brandId) {
   });
 }
 
+// A task as the app shows it (dates as YYYY-MM-DD).
 export function actionView(a) {
   return {
     id: a.id, title: a.title, why: a.why, targetMetric: a.targetMetric, impact: a.impact, effort: a.effort,
@@ -68,6 +75,7 @@ export function actionView(a) {
   };
 }
 
+// Task order: in progress first, then to do, then done; inside each, high impact and earliest due first.
 export function sortActions(actions) {
   return [...actions].sort((a, b) => STATUS[a.status] - STATUS[b.status] || IMPACT[a.impact] - IMPACT[b.impact] || (a.dueDate ?? 0) - (b.dueDate ?? 0));
 }

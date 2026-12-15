@@ -29,6 +29,7 @@ function caretPoint(input) {
   return { x: Math.min(x, r.right - 8), y: r.top + r.height / 2 };
 }
 
+// Builds the strip of toys inside `host`. reduced = no hops. Returns { dispose } for AuthCast's cleanup.
 export function createAuthCast(host, { reduced }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

@@ -23,6 +23,8 @@ function MobileOffice({ app, brand, account, theme, palette, onPaletteChange, on
   const [visited, setVisited] = useState([]);
   const [banner, setBanner] = useState(null);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     Promise.all([getBriefing(brand.id), getActions(brand.id)])

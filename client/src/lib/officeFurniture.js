@@ -5,17 +5,20 @@
 // materials in every palette; only the lamp lacquer and the rug follow the palette (C.mushroom, C.rug).
 import * as THREE from 'three';
 
+// The design classics' own materials, the same in every palette.
 const CHROME = () => new THREE.MeshStandardMaterial({ color: '#e3e5ea', roughness: 0.14, metalness: 1 });
 const WALNUT = () => new THREE.MeshPhysicalMaterial({ color: '#6e4024', roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 });
 const LEATHER = (color = '#19191c') => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35, sheen: 0.4 });
 const LACQUER = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 });
 
+// Lets a mesh cast and receive shadows.
 function shadow(m) {
   m.castShadow = true;
   m.receiveShadow = true;
   return m;
 }
 
+// A mesh placed at (x, y, z), with shadows.
 function mesh(geo, material, x = 0, y = 0, z = 0) {
   const m = shadow(new THREE.Mesh(geo, material));
   m.position.set(x, y, z);
@@ -28,6 +31,7 @@ function tube(points, radius, material) {
   return shadow(new THREE.Mesh(new THREE.TubeGeometry(curve, points.length * 16, radius, 10, false), material));
 }
 
+// A repeating texture drawn with the 2D canvas API.
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -102,6 +106,7 @@ export function loungeChair() {
   return g;
 }
 
+// The tartan on the sofa cushions.
 function plaid(base, line) {
   return canvasTex(128, 128, (ctx, w, h) => {
     ctx.fillStyle = base;
@@ -222,6 +227,7 @@ export function flipClock() {
   return g;
 }
 
+// A row of books of slightly different sizes, for the shelf.
 function books(count, w, colors) {
   const g = new THREE.Group();
   let x = -w / 2;

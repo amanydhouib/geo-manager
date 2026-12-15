@@ -4,6 +4,7 @@
 
 const OFFLINE = 'Could not reach the server. Start everything with: npm --prefix site run dev';
 
+// Turns an error response into an Error with the server's message and code ({ error: { code, message } }).
 async function apiError(res) {
   let message = `The server answered ${res.status}.`;
   let code = 'http_error';
@@ -20,6 +21,7 @@ async function apiError(res) {
   return err;
 }
 
+// The one place that calls fetch: sends JSON, throws a readable Error when it fails, returns the JSON.
 async function request(method, path, body) {
   let res;
   try {
@@ -59,6 +61,7 @@ export const claimGuest = (name, email, password) => request('POST', '/auth/clai
 export const createBrand = (fields) => request('POST', '/brands', fields);
 // The SMU sample office: eight weeks of made-up answers, labelled as sample data, for demos.
 export const createSampleBrand = () => request('POST', '/brands/sample', {});
+// Team: owners can add people by email (an invite if they have no account yet) and remove them.
 export const getBrand = (brandId) => request('GET', `/brands/${enc(brandId)}`);
 export const verifyBrand = (brandId) => request('POST', `/brands/${enc(brandId)}/verify`);
 export const getMembers = (brandId) => request('GET', `/brands/${enc(brandId)}/members`);
@@ -68,6 +71,7 @@ export const cancelInvite = (brandId, inviteId) => request('DELETE', `/brands/${
 
 // ---------- One business's office ----------
 
+// One function per station; the server checks you are a member of brandId on each call.
 export const getBriefing = (brandId) => request('GET', `/brands/${enc(brandId)}/briefing`);
 export const getVisibility = (brandId) => request('GET', `/brands/${enc(brandId)}/visibility`);
 export const getCompetitors = (brandId) => request('GET', `/brands/${enc(brandId)}/competitors`);

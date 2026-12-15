@@ -2,6 +2,7 @@
 
 const day = (n) => new Date(Date.now() + n * 86_400_000);
 
+// The first tasks for a new business; skips "add competitors" or "add questions" if already done.
 export function starterActions(brand, { hasCompetitors, hasPrompts }) {
   const actions = [
     {

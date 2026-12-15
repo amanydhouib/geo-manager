@@ -15,6 +15,8 @@ function VerifyBrandPage({ brandId, isFirst, allowSkip = true, onDone }) {
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState(null);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     getBrand(brandId)

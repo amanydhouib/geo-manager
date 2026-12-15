@@ -21,6 +21,7 @@ import './Office.css';
 
 const TITLE_CARD_MS = 1300;
 const BANNER_MS = 2800;
+// true when the user asked the system for less motion: flights become jumps, title cards are skipped.
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The 3D office with its mission layer. Fly to a station, a title card flashes, the panel opens.
@@ -36,6 +37,8 @@ function Office({ app, brand, account, theme, palette, onPaletteChange, onToggle
   const [banner, setBanner] = useState(null);
   const [visited, setVisited] = useState([]);
 
+  // Load the data from the API. `active` turns false on cleanup, so an answer that arrives
+  // after the panel closed (or the business changed) is ignored.
   useEffect(() => {
     let active = true;
     // The pegboard is a nice-to-have: if sources fail to load, the rest of the room still draws.

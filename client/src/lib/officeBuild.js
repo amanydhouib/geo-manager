@@ -7,10 +7,12 @@ import { cantileverChair, loungeChair, leatherSofa, mushroomLamp, domePendant, a
 // Material colours come from the active palette (lib/officePalettes.js); set by buildOffice().
 let C = null;
 
+// A matte material in one colour (opts can add shine or metal).
 function mat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...opts });
 }
 
+// A box w x h x d centred on (x, y, z).
 function box(w, h, d, material, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   m.position.set(x, y, z);
@@ -19,6 +21,7 @@ function box(w, h, d, material, x, y, z) {
   return m;
 }
 
+// A cylinder (or cone, when the radii differ) centred on (x, y, z).
 function cyl(rTop, rBottom, h, material, x, y, z, seg = 24) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, seg), material);
   m.position.set(x, y, z);
@@ -27,6 +30,7 @@ function cyl(rTop, rBottom, h, material, x, y, z, seg = 24) {
   return m;
 }
 
+// A texture drawn with the 2D canvas API (rugs, labels, screens).
 function canvasTexture(w, h, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -39,6 +43,7 @@ function canvasTexture(w, h, draw) {
 }
 
 // A flat board that shows a canvas texture; officeBoards swaps the map later.
+// A flat panel whose texture is replaced with live data later (see officeBoards.js).
 function board(w, h, x, y, z, rotY = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }));
   m.position.set(x, y, z);
@@ -47,6 +52,7 @@ function board(w, h, x, y, z, rotY = 0) {
   return m;
 }
 
+// Floor, walls, windows, ceiling and lights.
 function buildRoom(g) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), mat(C.floor, { roughness: 0.55 }));
   floor.rotation.x = -Math.PI / 2;
@@ -110,6 +116,7 @@ function buildRoom(g) {
   g.add(duct);
 }
 
+// The meeting table with the memo (Briefing station) and its chairs and pendants.
 function buildTable(g) {
   const oak = mat(C.oak, { roughness: 0.55 });
   g.add(box(3.4, 0.12, 1.6, oak, 0, 0.95, 0.3));
@@ -148,6 +155,7 @@ function buildTable(g) {
   return memo;
 }
 
+// The whiteboard on its stand (Action plan station).
 function buildWhiteboard(g) {
   const group = new THREE.Group();
   const steel = mat(C.steel, { metalness: 0.6, roughness: 0.35 });
@@ -165,6 +173,7 @@ function buildWhiteboard(g) {
   return face;
 }
 
+// The TV wall (Visibility), calendar (Progress) and pegboard (Sources).
 function buildMediaWall(g) {
   g.add(box(2.4, 1.4, 0.08, mat(C.black, { roughness: 0.3 }), -1.8, 2.4, -4.96));
   const tv = board(2.24, 1.26, -1.8, 2.4, -4.91);
@@ -197,6 +206,7 @@ function buildMediaWall(g) {
   return { tv, cal, peg };
 }
 
+// The glass phone booth with its screen (Prompts station).
 function buildBooth(g) {
   const group = new THREE.Group();
   const shell = mat(C.booth, { roughness: 0.5 });
@@ -232,6 +242,7 @@ function buildBooth(g) {
   return screen;
 }
 
+// The sofa corner with the posters (Competitors station), lamps, rug and ceiling fan.
 function buildLounge(g, spinners) {
   const rug = wavyRug(3.8, 3.0, C.rug);
   rug.position.set(-5.0, 0.006, 2.4);
@@ -285,6 +296,7 @@ function buildLounge(g, spinners) {
   return posters;
 }
 
+// A potted plant at (x, z).
 function plant(g, x, z, scale = 1) {
   g.add(cyl(0.28 * scale, 0.22 * scale, 0.5 * scale, mat(C.pot), x, 0.25 * scale, z, 20));
   const leaf = mat(C.leaf, { roughness: 0.9 });
@@ -296,6 +308,8 @@ function plant(g, x, z, scale = 1) {
   });
 }
 
+// Puts the whole room together with the palette's colours. Returns the group, the boards to
+// draw on and the objects that turn (spinners).
 export function buildOffice(palette) {
   C = palette.materials;
   const group = new THREE.Group();

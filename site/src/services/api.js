@@ -8,6 +8,7 @@
 
 const OFFLINE = 'Could not reach the server. Start everything with: npm --prefix site run dev';
 
+// The one place that calls fetch: sends JSON, throws a readable Error when it fails, returns the JSON.
 async function request(method, path, body) {
   let res;
   try {

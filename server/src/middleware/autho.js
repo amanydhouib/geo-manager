@@ -8,6 +8,7 @@
 import { db } from '../db.js';
 import { HttpError } from './errors.js';
 
+// Guard for every /api/brands/:brandId route. Sets req.brand and req.membership for the controller.
 export function requireMember({ owner = false } = {}) {
   return async (req, res, next) => {
     try {
@@ -35,6 +36,7 @@ export function requireMember({ owner = false } = {}) {
   };
 }
 
+// Put before requireMember on the routes a not-yet-verified business still needs (read it, verify it).
 export function allowUnverified(req, res, next) {
   req.allowUnverified = true;
   next();
