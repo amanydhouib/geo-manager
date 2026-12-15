@@ -3,7 +3,8 @@ import LoginPage from '../LoginPage/LoginPage';
 import SignUpPage from '../SignUpPage/SignUpPage';
 import './AuthPage.css';
 
-// The signed-out screen: the login page or the sign-up page on the dark office splash.
+// The signed-out screen: the login page or the sign-up page, in the public website's look
+// (data-skin="home" re-points the tokens; see tokens.css).
 // The address follows the page (?mode=login / ?mode=signup) so either one can be linked.
 function AuthPage({ initialMode = 'login', onAuthed }) {
   const [mode, setMode] = useState(initialMode);
@@ -36,8 +37,11 @@ function AuthPage({ initialMode = 'login', onAuthed }) {
   }
 
   return (
-    <main className="auth-page" ref={setScroller}>
-      <p className="auth-page__wordmark">GEO Manager</p>
+    <main className="auth-page" data-skin="home" ref={setScroller}>
+      <p className="auth-page__wordmark">
+        <span className="auth-page__eyes" aria-hidden="true"><span /><span /></span>
+        geo manager
+      </p>
       {mode === 'signup'
         ? <SignUpPage onAuthed={authed} onLogin={() => go('login')} />
         : <LoginPage onAuthed={authed} onSignUp={() => go('signup')} />}

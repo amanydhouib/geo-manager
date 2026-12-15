@@ -1,4 +1,4 @@
-/* The signed-out shell: the dark office splash behind one calm card. */
+/* The signed-out shell, in the public website's look: the night desk under one lamp. */
 .auth-page {
   display: grid;
   align-content: safe center;
@@ -9,15 +9,56 @@
   height: 100svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-10) var(--space-4);
-  background: var(--splash-bg);
+  padding: var(--space-8) var(--space-4) var(--space-10);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 30%, var(--home-lamp), transparent 70%),
+    var(--home-night);
+  font-family: var(--font-sans);
 }
 
+/* The wordmark: a charcoal pill with two eyes, as on the website. */
 .auth-page__wordmark {
-  margin: 0;
-  color: var(--hud-text);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin: 0 0 calc(var(--space-12) * 2);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--home-ink);
+  color: var(--home-white);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.auth-page__eyes {
+  display: flex;
+  gap: 2px;
+}
+
+.auth-page__eyes span {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--home-white);
+}
+
+.auth-page__eyes span::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--home-ink);
+}
+
+@media (max-width: 480px) {
+  .auth-page__wordmark {
+    margin-bottom: calc(var(--space-10) * 2);
+  }
 }

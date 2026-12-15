@@ -181,6 +181,7 @@ geo-manager/
 │       ├── main.jsx
 │       ├── App.jsx               # session flow: login / sign up -> add business -> verify (or skip) -> that business's office
 │       ├── components/AuthPage/  # signed-out shell: LoginPage or SignUpPage (AuthForm, PasswordField, RememberMe), ?mode=login|signup
+│       ├── lib/cast.js  authCast.js # the website's cast (copy of site/src/lib/cast.js) sitting on the account card
 │       ├── lib/officeLayout.js   # stations: label, title, hotspot point, camera view
 │       ├── lib/officeBuild.js    # the room and furniture, built from shapes
 │       ├── lib/officeFurniture.js # mid-century pieces: cantilever chairs, lounge chair, leather sofa, mushroom/arc lamps, flip clock, wire rack, acrylic shelf, chrome cube, ceiling fan, wavy rug, gallery wall
@@ -259,6 +260,7 @@ follow §6.2, which takes the same principles and applies them to a product UI.
 - **Calm inside the panels.** Panel content stays calm and readable: memo on paper, the one next action as a card with a pulsing primary button, tables, lists, short insight titles. One primary action per panel.
 - **Panels respond to their width, not the viewport.** `.station-panel__body` is a size container; page and component CSS uses `@container (max-width: …)`. Only the shell (office, HUD, top bar, station bar, panel frame) uses `@media`. The office and the panel frame use `overflow: clip` (not `hidden`): with `hidden`, focusing a button scrolls the whole room up.
 - **No violet or lavender** in the brand palette or module tiles.
+- **Account pages wear the website's look (client's request, Dec 2026).** Login and sign-up (`AuthPage` sets `data-skin="home"`, which re-points the tokens in `tokens.css`) use the public site's night desk, paper card, charcoal ink and lavender pill button, not an office palette; lavender is allowed there as on `site/`. `AuthCast` seats Maestro, Pip, Zuzu, Orbit and Bea on the card's top edge (`lib/authCast.js`, toys from `lib/cast.js`, a copy of `site/src/lib/cast.js`: keep them in step): eyes follow the pointer and the caret while typing, a toy hops when the pointer passes over it, all hop once on arrival (not under reduced motion); no WebGL = no cast.
 - **No AI-slop tells:** no gradient blobs, emoji icons, sparkle icons, or "Unlock the power of…" copy.
 - **Type scale:** 12/14/16/20/24/32, plus 64px (`--text-display`) for title cards only. Use tabular numerals for metrics.
 - **Spacing:** 4px grid. Generous whitespace. Equal left and right edges.

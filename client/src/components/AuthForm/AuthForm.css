@@ -85,3 +85,51 @@
     transition: none;
   }
 }
+
+/* Login and sign-up: the website's paper card with the cast on top, and its lavender pill button. */
+.auth-form--cast {
+  position: relative;
+  border: 0;
+  border-radius: var(--home-radius-card);
+  box-shadow: var(--home-shadow-card);
+}
+
+.auth-form--cast .auth-form__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.035em;
+}
+
+.auth-form--cast .auth-form__submit {
+  min-height: 52px;
+  border: 2px solid var(--home-ink);
+  border-radius: var(--radius-pill);
+  background: var(--home-lavender);
+  color: var(--home-ink);
+  box-shadow: 0 4px 0 var(--home-ink);
+  transform: translateY(-4px);
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background var(--duration) var(--ease);
+}
+
+.auth-form--cast .auth-form__submit:hover:not(:disabled) {
+  background: var(--home-lavender);
+  transform: translateY(-6px);
+  box-shadow: 0 6px 0 var(--home-ink);
+}
+
+.auth-form--cast .auth-form__submit:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 0 0 var(--home-ink);
+}
+
+.auth-form--cast .auth-form__submit:focus-visible {
+  outline: 3px solid var(--home-lavender-deep);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form--cast .auth-form__submit {
+    transform: none;
+    transition: none;
+  }
+}

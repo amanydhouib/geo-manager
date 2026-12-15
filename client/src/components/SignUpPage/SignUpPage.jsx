@@ -32,6 +32,7 @@ function SignUpPage({ onAuthed, onLogin }) {
   return (
     <div className="sign-up-page">
       <AuthForm
+        cast
         title="Open your office"
         lead="Create an account, add your business, and your manager starts reading what AI engines say about you."
         error={error}

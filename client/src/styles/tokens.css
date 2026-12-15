@@ -324,3 +324,44 @@
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
   --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
+
+/* Account pages (login, sign-up) wear the public website's look, not an office palette
+   (client's request, Dec 2026): the night desk behind a paper card, charcoal ink, lavender.
+   Lavender is allowed here as on site/ (see AGENTS.md 6.3); the office itself stays violet-free.
+   Every token the account components use is re-pointed, so they need no special cases. */
+[data-skin="home"] {
+  --home-night: #14161c;
+  --home-lamp: rgba(255, 196, 120, 0.13);
+  --home-paper: #fafafa;
+  --home-white: #ffffff;
+  --home-ink: #2f2f2f;
+  --home-ink-soft: #5b5b5b;
+  --home-ink-faint: #8f8f8f;
+  --home-line: #e4e4e4;
+  --home-lavender: #a88bfa;
+  --home-lavender-deep: #7d5ff0;
+  --home-lavender-soft: #e7defe;
+  --home-desk-text: #ecebf2;
+  --home-desk-text-soft: #a9a8b8;
+  --home-radius-card: 28px;
+  --home-shadow-card: 0 18px 40px rgba(0, 0, 0, 0.35);
+
+  --font-sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --color-bg: var(--home-paper);
+  --color-surface: #ffffff;
+  --color-text: var(--home-ink);
+  --color-text-muted: var(--home-ink-soft);
+  --color-text-subtle: var(--home-ink-faint);
+  --color-border: var(--home-line);
+  --color-border-strong: #d2d2d2;
+  --color-accent: var(--home-lavender-deep);
+  --color-accent-hover: #6a4be0;
+  --color-accent-soft: var(--home-lavender-soft);
+  --color-on-accent: var(--home-ink);
+  --color-negative: #c8412f;
+  --color-negative-soft: #fde4df;
+  --hud-text: var(--home-desk-text);
+  --hud-text-muted: var(--home-desk-text-soft);
+  --hud-line: rgba(236, 235, 242, 0.1);
+  --hud-accent: var(--home-lavender);
+}

@@ -33,6 +33,7 @@ function LoginPage({ onAuthed, onSignUp }) {
   return (
     <div className="login-page">
       <AuthForm
+        cast
         title="Welcome back"
         lead="Log in to your office."
         error={error}
