@@ -153,3 +153,8 @@
     width: auto;
   }
 }
+
+.account-menu__item--strong {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}

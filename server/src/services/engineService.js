@@ -24,7 +24,7 @@ export const ENGINES = {
     id: 'local',
     name: 'Local AI',
     model: OLLAMA_MODEL,
-    note: 'Runs on this computer through Ollama. Free, but a small model, not what students actually use.',
+    note: 'Runs on this computer through Ollama. Free, but a small model, not what your customers actually use.',
   },
   claude: {
     id: 'claude',

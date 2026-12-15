@@ -14,6 +14,8 @@ const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short
 const iso = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
 const mentionList = (r) => (Array.isArray(r.mentions) ? r.mentions : []);
+// Display names for every engine id a run can carry (the booth can only call local and claude).
+const ENGINE_NAMES = { chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity', claude: 'Claude', ai_overviews: 'AI Overviews', copilot: 'Copilot', local: 'Local AI' };
 
 // Visibility of one run for one tracked brand: named first counts most, recommended beats named.
 function runScore(run, brandId, isBrand) {
@@ -23,7 +25,7 @@ function runScore(run, brandId, isBrand) {
   return w * (isBrand ? (run.recommended ? 1 : 0.8) : 0.9);
 }
 
-function windowStats(runs, tracked) {
+export function windowStats(runs, tracked) {
   const n = runs.length;
   const brand = tracked[0];
   const counts = Object.fromEntries(tracked.map((t) => [t.id, 0]));
@@ -106,7 +108,7 @@ export async function officeData(brand) {
   const engines = engineIds.map((id) => {
     const s = windowStats(inWindow(0).filter((r) => r.engine === id), tracked);
     const p = windowStats(inWindow(1).filter((r) => r.engine === id), tracked);
-    return { engineId: id, name: ENGINES[id]?.name ?? id, score: s.visibility, delta: delta(s.visibility, p.visibility), runs: s.n };
+    return { engineId: id, name: ENGINE_NAMES[id] ?? ENGINES[id]?.name ?? id, score: s.visibility, delta: delta(s.visibility, p.visibility), runs: s.n };
   }).sort((a, b) => b.score - a.score);
 
   const promptRows = prompts.map((p) => {
@@ -121,7 +123,8 @@ export async function officeData(brand) {
 
   const alerts = [];
   const today = iso(now);
-  if (!brand.verifiedAt) alerts.push({ id: 'al_verify', severity: 'medium', engine: null, engineName: null, title: `${brand.domain} is not verified`, detail: 'Add the DNS record from the verification page so no one else can claim your business.', date: today });
+  if (brand.sample) alerts.push({ id: 'al_sample', severity: 'low', engine: null, engineName: null, title: 'This office runs on sample data', detail: 'The answers before today are made up for a demo, not what the engines say about this business. Calls you make in the phone booth are real.', date: today });
+  if (!brand.verifiedAt && !brand.sample) alerts.push({ id: 'al_verify', severity: 'medium', engine: null, engineName: null, title: `${brand.domain} is not verified`, detail: 'Add the DNS record from the verification page so no one else can claim your business.', date: today });
   if (!cur.n) alerts.push({ id: 'al_no_runs', severity: 'medium', engine: null, engineName: null, title: 'No engine answers this week', detail: 'Make a call in the phone booth. Every answer is stored and counted.', date: today });
   promptRows.filter((p) => p.runs > 0 && p.mentionRate === 0).slice(0, 2).forEach((p) => alerts.push({ id: `al_p_${p.id}`, severity: 'high', engine: null, engineName: null, title: `Not named for “${p.text}”`, detail: `${p.runs} answer${p.runs > 1 ? 's' : ''}, none mention ${brand.shortName}.`, date: today }));
   const ours = shareOfVoice.find((r) => r.isBrand);
@@ -132,8 +135,12 @@ export async function officeData(brand) {
   const open = sortActions(actions).filter((a) => a.status !== 'done');
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const answers = `${cur.n} answer${cur.n === 1 ? '' : 's'}`;
+  const change = vd === null ? '' : vd >= 0 ? `, up ${vd} points` : `, down ${Math.abs(vd)} points`;
   const headline = cur.n
-    ? `${brand.shortName} was named in ${cur.mentionRate}% of ${cur.n} answers this week${vd === null ? '' : vd >= 0 ? `, up ${vd} points` : `, down ${Math.abs(vd)} points`}.`
+    ? cur.mentionRate === 0
+      ? `${brand.shortName} was not named in ${cur.n === 1 ? 'the 1 answer' : `any of ${answers}`} this week${change}.`
+      : `${brand.shortName} was named in ${cur.mentionRate}% of ${answers} this week${change}.`
     : 'Your office is ready. Make a first call in the phone booth so I have something to read.';
   const best = promptRows.filter((p) => p.runs).sort((a, b) => b.mentionRate - a.mentionRate)[0];
   const summary = cur.n
@@ -141,7 +148,7 @@ export async function officeData(brand) {
         `Visibility is ${cur.visibility}/100 across ${engines.length} engine${engines.length > 1 ? 's' : ''}.`,
         best ? `Your strongest question is “${best.text}”.` : '',
         leader ? `${leader.name} is the competitor named most often.` : 'Add competitors to see who takes your place.',
-        open.length ? `Start with: ${open[0].title.toLowerCase()}.` : 'Every task is done. I will set new ones after the next answers.',
+        open.length ? `Start with: ${open[0].title[0].toLowerCase()}${open[0].title.slice(1)}.` : 'Every task is done. I will set new ones after the next answers.',
       ].filter(Boolean).join(' ')
     : `No engine answers yet for ${brand.name}. Once you ask questions, I will tell you where you stand, who takes your place, and what to fix first.`;
 

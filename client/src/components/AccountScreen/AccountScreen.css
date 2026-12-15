@@ -1,10 +1,13 @@
 .account-screen {
   display: grid;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   gap: var(--space-5);
-  min-height: 100vh;
-  min-height: 100svh;
+  /* The body never scrolls (the 3D office fills it), so this screen scrolls itself. */
+  height: 100vh;
+  height: 100svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-10) var(--space-4);
   background: var(--splash-bg);
 }

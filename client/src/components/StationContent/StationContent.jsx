@@ -3,6 +3,8 @@ import ActionPlanPage from '../../pages/ActionPlanPage/ActionPlanPage';
 import VisibilityPage from '../../pages/VisibilityPage/VisibilityPage';
 import CompetitorsPage from '../../pages/CompetitorsPage/CompetitorsPage';
 import PromptsPage from '../../pages/PromptsPage/PromptsPage';
+import SourcesPage from '../../pages/SourcesPage/SourcesPage';
+import ProgressPage from '../../pages/ProgressPage/ProgressPage';
 import PlaceholderPage from '../../pages/PlaceholderPage/PlaceholderPage';
 import './StationContent.css';
 
@@ -15,6 +17,10 @@ function StationContent({ station, brand, onNavigate, onActionChanged, onBoothUp
       return <ActionPlanPage brand={brand} onActionChanged={onActionChanged} />;
     case 'visibility':
       return <VisibilityPage brand={brand} />;
+    case 'sources':
+      return <SourcesPage brand={brand} onNavigate={onNavigate} />;
+    case 'progress':
+      return <ProgressPage brand={brand} onNavigate={onNavigate} />;
     case 'competitors':
       return <CompetitorsPage brand={brand} />;
     case 'prompts':

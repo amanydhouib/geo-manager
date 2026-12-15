@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getBriefing, getActions } from '../../services/api';
+import { getBriefing, getActions, getSources } from '../../services/api';
 import { STATIONS, HOME_VIEW, stationById, requestedStation } from '../../lib/officeLayout';
 import { paletteById } from '../../lib/officePalettes';
 import { currentObjective, expectedPayoff, callVerdict } from '../../lib/mission';
@@ -34,8 +34,9 @@ function Office({ app, brand, account, theme, palette, onPaletteChange, onToggle
 
   useEffect(() => {
     let active = true;
-    Promise.all([getBriefing(brand.id), getActions(brand.id)])
-      .then(([briefing, actions]) => { if (active) setBoards({ briefing, actions }); })
+    // The pegboard is a nice-to-have: if sources fail to load, the rest of the room still draws.
+    Promise.all([getBriefing(brand.id), getActions(brand.id), getSources(brand.id).catch(() => null)])
+      .then(([briefing, actions, sources]) => { if (active) setBoards({ briefing, actions, sources }); })
       .catch((err) => { if (active) setSceneError(err.message); });
     return () => { active = false; };
   }, [brand.id, version]);

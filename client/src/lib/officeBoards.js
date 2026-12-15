@@ -1,6 +1,6 @@
 // Draws live data onto the office's boards as canvas textures: the memo on the table,
 // sticky notes on the whiteboard, the score chart on the TV, due dates on the calendar,
-// and share of voice on the lounge posters.
+// share of voice on the lounge posters, and the most cited sites pinned on the pegboard.
 import * as THREE from 'three';
 
 const INK = '#1b1d1f';
@@ -133,7 +133,7 @@ export function drawTv(trend, score) {
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(246,241,232,0.65)';
     ctx.font = `500 26px ${SANS}`;
-    ctx.fillText('VISIBILITY SCORE · LAST 12 WEEKS', 60, 70);
+    ctx.fillText('VISIBILITY SCORE · LAST 8 WEEKS', 60, 70);
     ctx.fillStyle = AMBER;
     ctx.font = `140px ${DISPLAY}`;
     ctx.fillText(score.value === null ? '–' : String(score.value), 60, 220);
@@ -149,7 +149,7 @@ export function drawTv(trend, score) {
       ctx.fillText(trend.points.length ? 'One week of answers so far.' : 'No answers yet.', 330, 300);
       ctx.fillStyle = 'rgba(246,241,232,0.5)';
       ctx.font = `400 26px ${SANS}`;
-      ctx.fillText('Make calls in the phone booth. The trend appears after two weeks.', 330, 350);
+      wrap(ctx, 'Make calls in the phone booth. The trend appears after two weeks.', 330, 350, w - 330 - 70, 36, 3);
       return;
     }
 
@@ -158,10 +158,10 @@ export function drawTv(trend, score) {
     const cw = w - left - 60;
     const ch = h - top - 90;
     const px = (i) => left + (i / (trend.points.length - 1)) * cw;
-    const py = (v) => top + ch - (v / 60) * ch;
+    const py = (v) => top + ch - (Math.max(0, Math.min(100, v ?? 0)) / 100) * ch; // scores are 0-100
     ctx.strokeStyle = 'rgba(246,241,232,0.1)';
     ctx.lineWidth = 2;
-    [0, 20, 40, 60].forEach((v) => {
+    [0, 25, 50, 75, 100].forEach((v) => {
       ctx.beginPath();
       ctx.moveTo(left, py(v));
       ctx.lineTo(left + cw, py(v));
@@ -253,6 +253,57 @@ export function drawPosters(shareOfVoice) {
   });
 }
 
+// The pegboard: a title card and the five sites engines cite most, each pinned on a card.
+// `colors` are the palette's pegboard colours (three.js can't read the CSS tokens).
+export function drawPegboard(sources, colors) {
+  return texture(1024, 744, (ctx, w, h) => {
+    ctx.fillStyle = colors.pegboard;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(80,60,30,0.35)';
+    for (let y = 24; y < h; y += 48) for (let x = 24; x < w; x += 48) ctx.fillRect(x - 4, y - 4, 8, 8);
+
+    const sites = (sources?.sources ?? []).slice(0, 5);
+    const slots = [[56, 56], [376, 76], [696, 48], [56, 400], [376, 412], [696, 392]];
+    const card = (i, [x, y], draw) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(x + 8, y + 10, 272, 276);
+      ctx.fillStyle = i === 0 ? colors.paper : colors.pegCards[(i - 1) % colors.pegCards.length];
+      ctx.fillRect(x, y, 272, 276);
+      ctx.fillStyle = colors.paper;
+      if (i > 0) ctx.fillRect(x + 16, y + 52, 240, 208);
+      ctx.fillStyle = '#c0392b';
+      ctx.beginPath();
+      ctx.arc(x + 136, y + 22, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = INK;
+      draw(x, y);
+    };
+
+    card(0, slots[0], (x, y) => {
+      ctx.font = `46px ${DISPLAY}`;
+      ctx.fillText('WHERE THE', x + 24, y + 100);
+      ctx.fillText('ENGINES LOOK', x + 24, y + 154);
+      ctx.font = `500 22px ${SANS}`;
+      ctx.fillStyle = 'rgba(27,29,31,0.7)';
+      wrap(ctx, sites.length ? `Sites named in ${sources.runs} answers, last 30 days` : 'No sites cited yet. Calls from the booth fill this board.', x + 24, y + 210, 230, 28, 2);
+    });
+    sites.forEach((site, i) => {
+      card(i + 1, slots[i + 1], (x, y) => {
+        ctx.font = `700 ${site.domain.length > 15 ? 22 : 27}px ${SANS}`;
+        wrap(ctx, site.domain, x + 32, y + 96, 210, 30, 2);
+        ctx.font = `64px ${DISPLAY}`;
+        ctx.fillText(`${site.share}%`, x + 32, y + 186);
+        ctx.font = `500 20px ${SANS}`;
+        ctx.fillStyle = 'rgba(27,29,31,0.65)';
+        ctx.fillText('of answers', x + 32, y + 212);
+        ctx.font = `30px ${HAND}`;
+        ctx.fillStyle = site.isOwnSite ? '#1f7a4d' : site.withoutBrand ? '#c0392b' : '#1f7a4d';
+        ctx.fillText(site.isOwnSite ? 'your site' : site.withoutBrand ? `${site.withoutBrand} without you` : 'always with you', x + 32, y + 248);
+      });
+    });
+  });
+}
+
 // The booth's screen: the question, the answer streaming in, and the verdict stamp.
 export function drawBoothScreen({ prompt, text, status, analysis }) {
   return texture(1000, 660, (ctx, w, h) => {
@@ -268,7 +319,7 @@ export function drawBoothScreen({ prompt, text, status, analysis }) {
     ctx.fillText(label, 70, 55);
     ctx.fillStyle = AMBER;
     ctx.font = `600 30px ${SANS}`;
-    wrap(ctx, prompt ? `“${prompt}”` : 'Ask the engines what students ask.', 40, 110, w - 80, 36, 2);
+    wrap(ctx, prompt ? `“${prompt}”` : 'Ask the engines what customers ask.', 40, 110, w - 80, 36, 2);
     ctx.fillStyle = '#f6f1e8';
     ctx.font = `400 26px ${SANS}`;
     const tail = (text || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').slice(-420);

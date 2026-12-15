@@ -34,7 +34,7 @@ function BoothDialer({ value, suggestions, engines, engineId, isBusy, onChange, 
         </fieldset>
       )}
       <label className="booth-dialer__label" htmlFor="booth-question">
-        Ask what a student would ask
+        Ask what a customer would ask
       </label>
       <div className="booth-dialer__row">
         <input

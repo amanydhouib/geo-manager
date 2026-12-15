@@ -72,3 +72,28 @@
     transition: none;
   }
 }
+
+.create-brand-page__sample {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.create-brand-page__example {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.create-brand-page__example:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

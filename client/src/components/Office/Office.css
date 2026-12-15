@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  overflow: clip; /* hidden can still be scrolled by focus; clip can't, so the room never shifts */
   background: var(--hud-ink-solid);
 }
 

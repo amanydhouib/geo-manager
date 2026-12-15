@@ -60,8 +60,10 @@ Stop with **Ctrl+C**. On Windows you can also double-click `start-geo-manager.ba
 
 ### First visit
 
-1. The office asks you to **create an account** (or open http://localhost:5173/?mode=signup).
-2. **Add your business**: name, website, competitors, the questions customers ask AI.
+1. The office shows the **login page**; press *Create an account* for the **sign-up page** (or open http://localhost:5173/?mode=signup). Keep **Remember me** ticked to skip the login next time.
+   Just showing it around? Press **Skip for now** under the card: you land, as a guest with no email or password, in the **SMU sample office** (South Mediterranean University, Tunis): eight weeks of sample answers from six engines, five competitors, eight prompts and a task history, so every station has something to show. It is labelled *Sample data* everywhere; calls you make in the phone booth are real.
+   Keep it later from the account menu (*Keep this office: add an email*); logging out of a guest deletes it.
+2. **Add your business**: name, website, competitors, the questions customers ask AI (or press *Open the SMU sample office*, or *fill in the example*).
 3. **Prove you own the domain** with a DNS TXT record and press Check, or press **Skip for now** for local testing.
 4. Your business's own office opens. Add more businesses or teammates from the account menu (top right).
 
@@ -86,6 +88,7 @@ npm --prefix server run db:show -- Membership       # who belongs to which busin
 npm --prefix server run db:show -- sql "SELECT name, domain, \"verifiedAt\" FROM \"Brand\""
 ```
 
+Guests show up as users named `Guest` with an `@guest.invalid` address.
 Tables: `User`, `Session`, `Brand` (a business), `Membership` (user ↔ business, owner or member),
 `Invite`, `Competitor`, `Prompt`, `Action` (tasks), `Run` (every engine answer).
 Password hashes, session ids and verification codes always print as `(hidden)`.
@@ -115,7 +118,7 @@ Free hosted PostgreSQL works the same way (Neon, Supabase, Render): paste their 
 npm --prefix server run db:reset-local   # delete the local database (stop the app first): start with no accounts
 npm --prefix server run db:sql           # after editing schema.prisma: regenerate prisma/init.sql
 npm --prefix server run db:generate      # regenerate the Prisma client
-npm --prefix server run test:security    # 41 access checks against the running API (creates test accounts)
+npm --prefix server run test:security    # access, sign-in and remember-me checks against the running API (creates test accounts)
 npm --prefix client run lint             # check the office code
 npm --prefix site run lint               # check the website code
 npm --prefix client run build            # production build of the office  -> client/dist
@@ -127,6 +130,10 @@ ollama list                              # local AI models installed
 
 - Passwords are hashed with scrypt; the database never holds a password.
 - Signing in sets an `httpOnly`, `SameSite=Lax` session cookie (HTTPS-only when deployed). Only a hash of it is stored.
+- **Remember me** (on by default): you stay signed in on that device for 30 days, renewed each day you use the office, until you log out.
+  Off: you are signed out when the browser closes, and never stay in longer than 12 hours. Log out always ends the session on the server.
+- Two middleware files guard the API: `server/src/middleware/auth.js` (authentication: who is calling) and
+  `server/src/middleware/autho.js` (authorization: may they open this business).
 - Every business route checks your membership first. A business you don't belong to answers "not found", exactly like one that doesn't exist, so nobody can open a competitor's office.
 - Only owners can add or remove people and verify the domain. A verified domain can't be claimed by anyone else.
 - Changes must come from the app's own origin, bodies must be JSON, and sign-in is rate-limited.

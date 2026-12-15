@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { splitMentions } from '../../lib/mentions';
 import './LiveAnswer.css';
 
@@ -5,6 +6,17 @@ import './LiveAnswer.css';
 function LiveAnswer({ engine, model, text, brands, isStreaming }) {
   // Engines answer in Markdown; drop bold markers so they don't show as asterisks.
   const segments = splitMentions(text.replace(/\*\*/g, ''), brands);
+  const waiting = text === '' && isStreaming;
+  // A local model on a small graphics card can take a minute before its first word: say so.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting]);
 
   return (
     <section className="live-answer" aria-live="polite" aria-busy={isStreaming}>
@@ -15,7 +27,12 @@ function LiveAnswer({ engine, model, text, brands, isStreaming }) {
         <span className="live-answer__state">{isStreaming ? 'On the line' : 'Call ended'}</span>
       </header>
       <p className="live-answer__text">
-        {text === '' && isStreaming && <span className="live-answer__waiting">Ringing…</span>}
+        {waiting && (
+          <span className="live-answer__waiting">
+            Ringing…
+            {slow && <span className="live-answer__slow">Still ringing. A model running on this computer can take a minute to start answering.</span>}
+          </span>
+        )}
         {segments.map((seg) =>
           seg.brand ? (
             <mark

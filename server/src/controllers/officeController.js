@@ -5,6 +5,18 @@ import { db } from '../db.js';
 import { HttpError } from '../middleware/errors.js';
 import * as check from '../lib/validate.js';
 import { officeData, actionView, sortActions } from '../services/insights.js';
+import { sourcesData } from '../services/sources.js';
+import { progressData } from '../services/progress.js';
+
+// GET /api/brands/:brandId/sources
+export async function getSources(req, res) {
+  res.json(await sourcesData(req.brand));
+}
+
+// GET /api/brands/:brandId/progress
+export async function getProgress(req, res) {
+  res.json(await progressData(req.brand));
+}
 
 // GET /api/brands/:brandId/briefing
 export async function getBriefing(req, res) {

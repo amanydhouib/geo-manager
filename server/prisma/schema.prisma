@@ -30,6 +30,7 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
+  remember  Boolean  @default(false) // "Remember me": 30 days, renewed while used; otherwise 12 hours
   createdAt DateTime @default(now())
 
   @@index([userId])
@@ -46,6 +47,7 @@ model Brand {
   aliases     Json         @default("[]") // extra names engines use for this brand
   verifyToken String // published as a DNS TXT record to prove ownership
   verifiedAt  DateTime?
+  sample      Boolean      @default(false) // a demo office filled with made-up answers (labelled in the UI)
   createdAt   DateTime     @default(now())
   memberships Membership[]
   invites     Invite[]

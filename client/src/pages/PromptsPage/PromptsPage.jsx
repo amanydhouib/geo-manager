@@ -109,7 +109,7 @@ function PromptsPage({ brand, onBoothUpdate = () => {}, onRunComplete = () => {}
       )}
       {call.analysis && <RunVerdict analysis={call.analysis} run={call.run} brandName={brand.shortName} />}
 
-      <GroupBox title="Recent live calls" caption="Every call is stored as a run" flush>
+      <GroupBox title="Recent calls" caption="Every call is stored as a run" flush>
         {runsError && <p className="prompts-page__note">{runsError}</p>}
         {!runsError && runs.length === 0 && <p className="prompts-page__note">No calls yet. Ask the first question above.</p>}
         {runs.length > 0 && <RunHistory runs={runs} />}

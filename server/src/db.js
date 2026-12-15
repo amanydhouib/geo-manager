@@ -30,6 +30,9 @@ export async function connectDb() {
     await pg.exec(readFileSync(path.join(serverRoot, 'prisma', 'init.sql'), 'utf8'));
     console.log('Created the database tables (embedded PostgreSQL in server/.data/pglite).');
   }
+  // Columns added after a local database was first created (init.sql only runs once).
+  await pg.exec('ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "remember" BOOLEAN NOT NULL DEFAULT false;');
+  await pg.exec('ALTER TABLE "Brand" ADD COLUMN IF NOT EXISTS "sample" BOOLEAN NOT NULL DEFAULT false;');
   client = new PrismaClient({ adapter: new PrismaPGlite(pg) });
   mode = 'embedded postgresql';
   return client;

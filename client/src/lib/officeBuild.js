@@ -194,7 +194,7 @@ function buildMediaWall(g) {
 
   const cal = board(1.1, 1.3, -4.6, 2.25, -4.98);
   g.add(cal);
-  return { tv, cal };
+  return { tv, cal, peg };
 }
 
 function buildBooth(g) {
@@ -302,7 +302,7 @@ export function buildOffice(palette) {
   buildRoom(group);
   const memo = buildTable(group);
   const whiteboard = buildWhiteboard(group);
-  const { tv, cal } = buildMediaWall(group);
+  const { tv, cal, peg } = buildMediaWall(group);
   const booth = buildBooth(group);
   const spinners = [];
   const posters = buildLounge(group, spinners);
@@ -316,5 +316,5 @@ export function buildOffice(palette) {
   shelf.position.set(6.4, 0, -0.9);
   shelf.rotation.y = -0.9;
   group.add(shelf);
-  return { group, spinners, boards: { memo, whiteboard, tv, calendar: cal, posters, booth } };
+  return { group, spinners, boards: { memo, whiteboard, tv, calendar: cal, posters, booth, pegboard: peg } };
 }

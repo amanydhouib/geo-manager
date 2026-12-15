@@ -6,6 +6,7 @@ import { randomToken } from '../lib/tokens.js';
 import * as check from '../lib/validate.js';
 import { shortNameFor, verifyRecord } from '../services/brandService.js';
 import { starterActions } from '../services/starterPlan.js';
+import { createSampleOffice } from '../services/sampleOffice.js';
 
 function brandView(brand, role) {
   return {
@@ -19,6 +20,7 @@ function brandView(brand, role) {
     role,
     verified: Boolean(brand.verifiedAt),
     verifiedAt: brand.verifiedAt,
+    sample: brand.sample,
     verification: brand.verifiedAt ? null : verifyRecord(brand),
   };
 }
@@ -51,6 +53,14 @@ export async function createBrand(req, res) {
     await tx.action.createMany({ data: plan.map((a) => ({ ...a, brandId: created.id })) });
     return created;
   });
+  res.status(201).json(brandView(brand, 'owner'));
+}
+
+// POST /api/brands/sample -> the SMU sample office (made-up answers, labelled), for demos.
+export async function createSample(req, res) {
+  const count = await db().membership.count({ where: { userId: req.user.id } });
+  if (count >= 20) throw new HttpError(400, 'too_many_brands', 'You can manage up to 20 businesses.');
+  const brand = await createSampleOffice(req.user.id);
   res.status(201).json(brandView(brand, 'owner'));
 }
 

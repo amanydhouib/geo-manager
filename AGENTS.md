@@ -99,7 +99,7 @@ Do not add state libraries (Redux, Zustand, Jotai), data libraries (React Query,
 - Components **never** hard-code business data (names, numbers, lists). UI labels are fine.
 - Components don't call `fetch` themselves. They use `client/src/services/api.js`, whose function names and shapes match the REST endpoints (§4). The session is an httpOnly cookie the browser sends by itself; client code never reads or stores tokens.
 - A new business has no runs yet: numbers are `null` and lists are empty. Every page and 3D board must handle that (show "–" or a clear next step), never crash or fake numbers.
-- SMU (smu.tn) is no longer built in. It is just an example in placeholders.
+- SMU (smu.tn) is no longer built in as mock data. It is the example in placeholders, and the **sample office** (Dec 2026, for demos): `POST /api/brands/sample` (`services/sampleOffice.js`) creates South Mediterranean University with `Brand.sample = true`, competitors, prompts, tasks (3 done, 2 in progress, 3 to do) and 288 seeded runs over 8 weeks from six engines (`model: 'sample data'`), read by the real mention detector so every number is computed like real runs. "Skip for now" opens it; the new-business form links to it. It must always be labelled: "Sample data" badge in the account menu, a briefing alert, a "Sample" tag on each booth history row. Never present it as real visibility.
 - The public website (`site/`) still keeps its own marketing copy in `site/src/data/data.js`.
 
 ### 3.4 Data-loading pattern (use this exact shape)
@@ -143,12 +143,15 @@ Every page handles **loading, error and empty** states with the shared `LoadingS
 ## 4. Backend rules (Express)
 
 - REST under `/api`, JSON only. Resources follow the glossary:
-  `GET /api/brands/:id/briefing`, `/visibility`, `/competitors`, `/prompts`, `/sources`, `/actions`, `/progress`;
+  `GET /api/brands/:id/briefing`, `/visibility`, `/competitors`, `/prompts`, `/sources`, `/actions`, `/progress` (all built; sources are read from answer text: links, bare domains, named platforms, `services/sources.js`; progress compares the score 14 days before and after each finished task, `services/progress.js`);
   `POST/PATCH/DELETE` on `/prompts`, `/competitors`, `/actions/:actionId`.
 - Layering: `routes/` (URLs only) → `controllers/` (request/response) → `services/` (business logic, engine querying, scoring) → Prisma (`src/db.js`).
 - **Accounts and access (Nov 2026).** Users sign up and sign in (`/api/auth/signup`, `/login`, `/logout`; `GET /api/session` returns `{ user: null }` when signed out). A user can belong to many businesses and a business to many users through `Membership` (role `owner` | `member`); people invited by email without an account get an `Invite` and join on sign-up. Rules that must never be weakened:
   - Passwords: scrypt (`lib/passwords.js`), 10 to 128 characters; unknown email and wrong password give the same answer and take the same time.
   - Sessions: random 256-bit token in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its SHA-256 is stored (`Session`). Sign-out deletes the row.
+  - Remember me (`remember` in the login/sign-up body, boolean; sign-up defaults to true, login to false; the UI box starts ticked): on = cookie with `Max-Age` 30 days and a session renewed at most once a day while used; off = browser-session cookie (no `Max-Age`) and a 12-hour server limit. Stored as `Session.remember`.
+  - Middleware split: `middleware/auth.js` = **authentication** (`loadSession`, `requireUser`); `middleware/autho.js` = **authorization** (`requireMember`, `allowUnverified`). Never merge them back.
+  - **Guest demo (Dec 2026, while the product is a demo):** "Skip for now" on sign-up calls `POST /api/auth/guest`: a user named Guest with a random `@guest.invalid` address (reserved: sign-up rejects it) and a random password nobody knows, remembered on that device. `POST /api/auth/claim` turns the guest into a real account (name, email, password) and keeps its offices. Logging out a guest deletes it and every office only it could open. Guests land in the SMU sample office (below). Guests pass the same `requireMember` checks as everyone; the session payload has `user.guest` and `user.email: null`.
   - **Every route under `/api/brands/:brandId` passes `requireMember`** (or `requireMember({ owner: true })` for team changes and verification). Not a member = **404**, so other businesses can't even be confirmed to exist. Every query is scoped by `brandId` from `req.brand`, never from the body.
   - Writes must come from an allowed origin (`ALLOWED_ORIGINS`) with a JSON body (`middleware/security.js`); security headers on every response; sign-in and sign-up are rate-limited.
   - Ownership proof: a DNS TXT record `geo-manager-verify=<token>` on the domain (or `_geo-manager.<domain>`); one verified business per domain. "Skip for now" is allowed unless `REQUIRE_VERIFICATION=true`.
@@ -176,7 +179,8 @@ geo-manager/
 ├── client/                       # React + Vite
 │   └── src/
 │       ├── main.jsx
-│       ├── App.jsx               # session flow: sign in -> add business -> verify (or skip) -> that business's office
+│       ├── App.jsx               # session flow: login / sign up -> add business -> verify (or skip) -> that business's office
+│       ├── components/AuthPage/  # signed-out shell: LoginPage or SignUpPage (AuthForm, PasswordField, RememberMe), ?mode=login|signup
 │       ├── lib/officeLayout.js   # stations: label, title, hotspot point, camera view
 │       ├── lib/officeBuild.js    # the room and furniture, built from shapes
 │       ├── lib/officeFurniture.js # mid-century pieces: cantilever chairs, lounge chair, leather sofa, mushroom/arc lamps, flip clock, wire rack, acrylic shelf, chrome cube, ceiling fan, wavy rug, gallery wall
@@ -219,13 +223,15 @@ geo-manager/
     │   ├── controllers/officeController.js # briefing, visibility, competitors, prompts, actions
     │   ├── controllers/runsController.js   # phone booth: validation + SSE stream
     │   ├── services/insights.js            # computes every office number from stored runs
+    │   ├── services/sources.js  progress.js # pegboard (sites in answers) and calendar (before/after each task)
+    │   ├── services/sampleOffice.js        # the SMU sample office for demos (seeded, labelled)
     │   ├── services/starterPlan.js         # first tasks for a new business
     │   ├── services/engineService.js       # local (Ollama) and Claude engines
     │   ├── services/mentionService.js      # who was named, in what order
     │   ├── services/brandService.js        # a business and its competitors' aliases
     │   ├── services/runStore.js            # saves runs
     │   ├── lib/passwords.js  tokens.js  cookies.js  validate.js
-    │   └── middleware/auth.js  security.js  errors.js  rateLimit.js
+    │   └── middleware/auth.js (who)  autho.js (may they)  security.js  errors.js  rateLimit.js
     ├── prisma/schema.prisma  init.sql
     ├── scripts/security-check.mjs          # end-to-end access tests (run against a live API)
     └── .env.example
@@ -245,13 +251,13 @@ follow §6.2, which takes the same principles and applies them to a product UI.
 - **One system.** All colours, font sizes, spacing, radii and shadows come from `tokens.css`. No ad-hoc hex values in component CSS.
 - **An explorable office.** The app is a 3D office built in code (`lib/officeBuild.js`: boxes, cylinders, canvas textures, no model files). Each object is a **station** = one module: table → Briefing, whiteboard → Action plan, TV → Visibility, pegboard → Sources, calendar → Progress, phone booth → Prompts, lounge → Competitors. Stations are defined once in `lib/officeLayout.js`. Clicking a hotspot or a pill in the bottom `StationBar` flies the camera to the object; a title card flashes; the module's panel slides in on the right while the object stays in view (the camera view is offset). "Back to the room" or Escape returns.
 - **Mid-century furnishing (client's licensed boards, Nov 2026).** The office is furnished after the client's mood boards: chrome cantilever chairs round the table, lacquered dome pendants, a black tufted leather sofa with plaid cushions on a wavy checker rug, a walnut lounge chair and ottoman, an arc lamp, mushroom lamps, a flip clock at MON 08:00, a wire magazine rack by the pegboard, a smoked acrylic shelf, a chrome cube table, a slowly turning matte-black ceiling fan (`spinners`, still under reduced motion) and a gallery wall with the licensed Bauhaus poster (`public/decor/`). Design classics keep their own materials in every palette; only `mushroom` (lamp lacquer) and `rug` come from the palette. Meshes may carry per-face material arrays, so dispose code must handle arrays.
-- **Live data on the objects.** The memo, whiteboard notes, TV chart, calendar due dates and lounge posters are drawn from real data (`lib/officeBoards.js`) and redrawn when tasks change. Draw only after `document.fonts.ready`.
+- **Live data on the objects.** The memo, whiteboard notes, TV chart, calendar due dates, lounge posters and the pegboard cards (top cited sites) are drawn from real data (`lib/officeBoards.js`) and redrawn when tasks change. Draw only after `document.fonts.ready`.
 - **The phone booth is live.** Its panel (`PromptsPage`) calls a real engine through Express: `BoothDialer` -> `LiveAnswer` (streams in, brand in amber, competitors underlined) -> `RunVerdict`, plus `RunHistory`. The screen inside the 3D booth mirrors the call (`drawBoothScreen`, redrawn at most every 150 ms) and stamps the verdict; a `MissionBanner` announces "Mentioned #2", "First pick" or "Not mentioned".
 - **Mission layer.** The manager's voice, staged like a mission: the splash says "This week's mission" with the briefing headline; an always-on `MissionObjective` says what to do next (read the memo, then start or finish the next task); the objective's hotspot is a waypoint with a live distance; letterbox bars slide in during camera flights; `MissionTitleCard` flashes on arrival; `MissionBanner` shows "Task complete" with the expected impact. The rule for the objective lives in `lib/mission.js`.
 - **Inspired by, never copied.** The explorable-office idea and the mission framing are genres, not products. Never use another studio's or game's logos, fonts (e.g. no Pricedown-style lettering), screens ("Mission Passed"), characters, room layout or colour scheme.
 - **Palettes (themes).** The office ships four palettes, switched from the top bar and remembered in `localStorage` (key `palette-v2`; bump the version to reset everyone's saved choice when the default changes): **Night shift** (default since Nov 2026: navy room at night, warm lamps, cyan screens; panels are dark in both modes), **Sidi Bou Said** (white-washed walls, cobalt doors and frames, terracotta floor), **Nordic studio** (white brick, ash wood, black steel, forest green) and **Warm loft** (the original). Each palette has two halves that must stay in step: room materials, sky, pegboard and lights in `lib/officePalettes.js` (three.js cannot read CSS variables), and UI colours in `tokens.css` under `[data-palette="<id>"]` (plus `[data-palette="<id>"][data-theme="dark"]`). Changing palette rebuilds the scene and puts the camera back where the user was. Text on the accent uses `--on-accent-bright`; accent text on the dark HUD uses `--hud-accent` (a lighter shade when the accent is dark). Type: Inter for UI, Anton for title cards and station titles, Caveat only for handwriting drawn on boards.
 - **Calm inside the panels.** Panel content stays calm and readable: memo on paper, the one next action as a card with a pulsing primary button, tables, lists, short insight titles. One primary action per panel.
-- **Panels respond to their width, not the viewport.** `.station-panel__body` is a size container; page and component CSS uses `@container (max-width: …)`. Only the shell (office, HUD, top bar, station bar, panel frame) uses `@media`.
+- **Panels respond to their width, not the viewport.** `.station-panel__body` is a size container; page and component CSS uses `@container (max-width: …)`. Only the shell (office, HUD, top bar, station bar, panel frame) uses `@media`. The office and the panel frame use `overflow: clip` (not `hidden`): with `hidden`, focusing a button scrolls the whole room up.
 - **No violet or lavender** in the brand palette or module tiles.
 - **No AI-slop tells:** no gradient blobs, emoji icons, sparkle icons, or "Unlock the power of…" copy.
 - **Type scale:** 12/14/16/20/24/32, plus 64px (`--text-display`) for title cards only. Use tabular numerals for metrics.

@@ -2,7 +2,7 @@
 // useEffect and talks to it through the controller this returns.
 import * as THREE from 'three';
 import { buildOffice } from './officeBuild';
-import { drawMemo, drawWhiteboard, drawTv, drawCalendar, drawPosters, drawBoothScreen, setBoardsAccent } from './officeBoards';
+import { drawMemo, drawWhiteboard, drawTv, drawCalendar, drawPosters, drawPegboard, drawBoothScreen, setBoardsAccent } from './officeBoards';
 import { STATIONS, INTRO_VIEW } from './officeLayout';
 
 const FLY_MS = 1500;
@@ -67,13 +67,14 @@ export function createOfficeScene(host, { onFlyChange, palette }) {
     boothDrawnAt = now;
   }
 
-  function setBoards({ briefing, actions }) {
+  function setBoards({ briefing, actions, sources }) {
     const score = briefing.kpis.find((k) => k.id === 'visibility');
     set(boards.memo, drawMemo(briefing));
     set(boards.whiteboard, drawWhiteboard(actions));
     set(boards.tv, drawTv(briefing.trend, score));
     set(boards.calendar, drawCalendar(actions, briefing.period));
     set(boards.posters, drawPosters(briefing.shareOfVoice));
+    if (sources) set(boards.pegboard, drawPegboard(sources, palette.materials));
   }
 
   function flyTo(view, { instant = false } = {}) {

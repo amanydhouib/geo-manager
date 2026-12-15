@@ -45,13 +45,20 @@ export async function getSession() {
   const session = await request('GET', '/session');
   return session.user ? session : null;
 }
-export const signUp = (name, email, password) => request('POST', '/auth/signup', { name, email, password });
-export const signIn = (email, password) => request('POST', '/auth/login', { email, password });
+// remember: true keeps you signed in for 30 days (renewed while you use it) until you sign out;
+// false signs you out when the browser closes.
+export const signUp = (name, email, password, remember) => request('POST', '/auth/signup', { name, email, password, remember });
+export const signIn = (email, password, remember) => request('POST', '/auth/login', { email, password, remember });
 export const signOut = () => request('POST', '/auth/logout');
+// Demo: "Skip for now" on sign-up. A guest keeps its offices by adding an email and password.
+export const startGuest = () => request('POST', '/auth/guest', {});
+export const claimGuest = (name, email, password) => request('POST', '/auth/claim', { name, email, password });
 
 // ---------- Businesses ----------
 
 export const createBrand = (fields) => request('POST', '/brands', fields);
+// The SMU sample office: eight weeks of made-up answers, labelled as sample data, for demos.
+export const createSampleBrand = () => request('POST', '/brands/sample', {});
 export const getBrand = (brandId) => request('GET', `/brands/${enc(brandId)}`);
 export const verifyBrand = (brandId) => request('POST', `/brands/${enc(brandId)}/verify`);
 export const getMembers = (brandId) => request('GET', `/brands/${enc(brandId)}/members`);
@@ -70,6 +77,8 @@ export const getPrompts = (brandId) => request('GET', `/brands/${enc(brandId)}/p
 export const addPrompt = (brandId, text, language = 'en') => request('POST', `/brands/${enc(brandId)}/prompts`, { text, language });
 export const removePrompt = (brandId, id) => request('DELETE', `/brands/${enc(brandId)}/prompts/${enc(id)}`);
 export const getActions = (brandId) => request('GET', `/brands/${enc(brandId)}/actions`);
+export const getSources = (brandId) => request('GET', `/brands/${enc(brandId)}/sources`);
+export const getProgress = (brandId) => request('GET', `/brands/${enc(brandId)}/progress`);
 export const updateActionStatus = (brandId, actionId, status) =>
   request('PATCH', `/brands/${enc(brandId)}/actions/${enc(actionId)}`, { status });
 

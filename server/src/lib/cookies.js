@@ -4,7 +4,15 @@
 //   Secure    -> HTTPS only, in production (COOKIE_SECURE=true or NODE_ENV=production)
 
 export const SESSION_COOKIE = 'gm_session';
-export const SESSION_DAYS = 30;
+// "Remember me" on: the cookie survives closing the browser and the session lasts 30 days,
+// renewed while you keep using it. Off: the cookie dies with the browser, and the server
+// forgets the session after 12 hours whatever happens.
+export const REMEMBER_DAYS = 30;
+export const SHORT_HOURS = 12;
+
+export function sessionLifetimeMs(remember) {
+  return remember ? REMEMBER_DAYS * 86_400_000 : SHORT_HOURS * 3_600_000;
+}
 
 export function readCookie(req, name) {
   const header = req.headers.cookie || '';
@@ -26,14 +34,10 @@ function secure() {
   return process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production';
 }
 
-export function setSessionCookie(res, token) {
-  const parts = [
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${SESSION_DAYS * 24 * 60 * 60}`,
-  ];
+export function setSessionCookie(res, token, { remember = false } = {}) {
+  const parts = [`${SESSION_COOKIE}=${encodeURIComponent(token)}`, 'Path=/', 'HttpOnly', 'SameSite=Lax'];
+  // No Max-Age = a browser-session cookie: gone when the browser closes.
+  if (remember) parts.push(`Max-Age=${REMEMBER_DAYS * 24 * 60 * 60}`);
   if (secure()) parts.push('Secure');
   res.append('Set-Cookie', parts.join('; '));
 }

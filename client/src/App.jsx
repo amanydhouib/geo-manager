@@ -7,6 +7,7 @@ import AuthPage from './components/AuthPage/AuthPage';
 import CreateBrandPage from './components/CreateBrandPage/CreateBrandPage';
 import VerifyBrandPage from './components/VerifyBrandPage/VerifyBrandPage';
 import TeamDialog from './components/TeamDialog/TeamDialog';
+import SaveAccountDialog from './components/SaveAccountDialog/SaveAccountDialog';
 import LoadingState from './components/LoadingState/LoadingState';
 import ErrorState from './components/ErrorState/ErrorState';
 import './App.css';
@@ -25,7 +26,7 @@ function read(key, fallback, valid = () => true) {
   }
 }
 
-// Session first: signed out -> sign in / sign up; no business yet -> create one, then prove you
+// Session first: signed out -> login / sign up (a remembered session skips this); no business yet -> create one, then prove you
 // own it (or skip); otherwise the office of the chosen business. Each business mounts its own office.
 function App() {
   const [session, setSession] = useState(undefined);
@@ -33,6 +34,7 @@ function App() {
   const [screen, setScreen] = useState('office'); // office | create | verify
   const [verifyId, setVerifyId] = useState(null);
   const [teamOpen, setTeamOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
   const [activeId, setActiveId] = useState(() => read(BRAND_KEY, null));
   const [theme, setTheme] = useState(() => read('theme', 'light'));
   const [palette, setPalette] = useState(() => read(PALETTE_KEY, DEFAULT_PALETTE, (v) => Boolean(PALETTES[v])));
@@ -73,7 +75,7 @@ function App() {
   if (session === undefined) return <div className="app__center"><LoadingState label="Starting up" /></div>;
 
   if (!session) {
-    const mode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'signin';
+    const mode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login';
     return <AuthPage initialMode={mode} onAuthed={setSession} />;
   }
 
@@ -85,8 +87,9 @@ function App() {
         onCancel={hasBrands ? () => setScreen('office') : null}
         onCreated={(brand) => {
           setActiveId(brand.id);
-          setVerifyId(brand.id);
-          setScreen('verify');
+          // A sample office has nothing to verify: straight in.
+          setVerifyId(brand.sample ? null : brand.id);
+          setScreen(brand.sample ? 'office' : 'verify');
           refresh();
         }}
       />
@@ -117,6 +120,7 @@ function App() {
     onAddBrand: () => setScreen('create'),
     onTeam: () => setTeamOpen(true),
     onVerify: () => { setVerifyId(brand.id); setScreen('verify'); },
+    onSaveAccount: () => setSaveOpen(true),
     onSignOut: () => signOut().finally(() => setSession(null)),
   };
   const props = {
@@ -133,6 +137,7 @@ function App() {
     <>
       {isPhone ? <MobileOffice key={brand.id} {...props} /> : <Office key={brand.id} {...props} />}
       {teamOpen && <TeamDialog brand={brand} onClose={() => setTeamOpen(false)} />}
+      {saveOpen && <SaveAccountDialog onClose={() => setSaveOpen(false)} onSaved={(s) => { setSession(s); setSaveOpen(false); }} />}
     </>
   );
 }

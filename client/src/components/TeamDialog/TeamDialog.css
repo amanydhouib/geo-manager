@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: rgba(5, 6, 7, 0.6);
+  background: var(--scrim);
 }
 
 .team-dialog__card {

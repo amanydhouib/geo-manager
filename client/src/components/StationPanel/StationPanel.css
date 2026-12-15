@@ -11,6 +11,7 @@
   background: var(--color-bg);
   box-shadow: var(--shadow-panel);
   overflow: hidden;
+  overflow: clip; /* hidden can still be scrolled by focus; clip can't, so the room never shifts */
   animation: station-panel-in 380ms var(--ease);
 }
 

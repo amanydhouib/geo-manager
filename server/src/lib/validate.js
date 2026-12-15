@@ -10,9 +10,13 @@ export function text(value, field, { min = 1, max = 200, optional = false } = {}
   return v;
 }
 
+// Guest (demo) accounts get an address on this reserved domain, so nobody can sign up with one.
+export const GUEST_DOMAIN = 'guest.invalid';
+export const isGuestEmail = (value) => String(value || '').endsWith(`@${GUEST_DOMAIN}`);
+
 export function email(value) {
   const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
-  if (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
+  if (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || isGuestEmail(v)) {
     throw new HttpError(400, 'invalid_email', 'Enter a valid email address.');
   }
   return v;
@@ -50,5 +54,12 @@ export function list(value, field, { max = 10, itemMax = 120 } = {}) {
 
 export function oneOf(value, field, options) {
   if (!options.includes(value)) throw new HttpError(400, 'invalid_' + field, `${field} must be one of: ${options.join(', ')}.`);
+  return value;
+}
+
+// An optional true/false field (e.g. "remember"): missing = the fallback, anything else but a boolean = 400.
+export function flag(value, field, fallback = false) {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'boolean') throw new HttpError(400, 'invalid_' + field, `${field} must be true or false.`);
   return value;
 }
