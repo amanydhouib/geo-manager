@@ -1,0 +1,43 @@
+/* The cited pages under a call's verdict: a small caption and a wrapping row of site chips. */
+.run-citations {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.run-citations__title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.run-citations__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-citations__link {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: border-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.run-citations__link:hover {
+  border-color: var(--color-accent-bright);
+  color: var(--color-text);
+}

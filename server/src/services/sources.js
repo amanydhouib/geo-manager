@@ -1,6 +1,8 @@
 // The pegboard: which websites the engines name or link in their answers, and where the
-// business is missing. Engines rarely show their sources, so we read them from the answers:
-// links, bare domains ("g2.com") and well-known platforms named in the text ("on Reddit").
+// business is missing. Two ways to know a source:
+//   - the engine tells us: Gemini with Google Search returns the pages it used (Run.citations);
+//   - we read them from the answer: links, bare domains ("g2.com") and well-known platforms
+//     named in the text ("on Reddit"), for engines that don't show their sources.
 import { db } from '../db.js';
 
 const DAY = 86_400_000;
@@ -50,7 +52,7 @@ export async function sourcesData(brand) {
   const since = new Date(Date.now() - WINDOW_DAYS * DAY);
   const runs = await db().run.findMany({
     where: { brandId: brand.id, createdAt: { gte: since } },
-    select: { answer: true, mentioned: true },
+    select: { answer: true, mentioned: true, citations: true },
     take: 3000,
   });
   const own = clean(brand.domain || '');
@@ -59,6 +61,11 @@ export async function sourcesData(brand) {
   let ownCited = 0;
   for (const run of runs) {
     const found = sourcesIn(run.answer);
+    // A citation's title is the site's domain ("smu.tn"); its uri is a Google redirect, so the title is what we count.
+    for (const c of Array.isArray(run.citations) ? run.citations : []) {
+      const domain = clean(String(c?.title || ''));
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) found.add(domain);
+    }
     if (found.size) withSources += 1;
     if ([...found].some((d) => d === own || d.endsWith(`.${own}`))) ownCited += 1;
     for (const domain of found) {

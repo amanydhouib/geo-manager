@@ -12,12 +12,14 @@
 //
 // Three engines, all free or with a free option:
 //   local  - a model running on this computer through Ollama (free, no account)
-//   gemini - Google Gemini through its REST API (free tier; needs GEMINI_API_KEY)
+//   gemini - Google Gemini through its REST API (free tier; needs GEMINI_API_KEY). It searches
+//            Google before answering (Google Search grounding), like the live assistants do,
+//            and tells us which pages it used. GEMINI_SEARCH=off answers from memory only.
 //   claude - Claude through the official SDK (needs ANTHROPIC_API_KEY, paid per call)
 // ChatGPT, Perplexity, Google AI Overviews and Copilot are not connected (see README):
 // the first two need paid keys, the last two have no public API.
 //
-// To add an engine: write an ask<Name>() that returns { answer, status, model }, add it to
+// To add an engine: write an ask<Name>() that returns { answer, status, model, citations }, add it to
 // ENGINES and to ASK below, and say in engineStatus() when it is available.
 import Anthropic from '@anthropic-ai/sdk';
 import { HttpError } from '../middleware/errors.js';
@@ -27,6 +29,7 @@ const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen3.5:4b';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const GEMINI_SEARCH = process.env.GEMINI_SEARCH !== 'off';
 
 const SYSTEM = [
   'You are a general-purpose AI assistant answering a question from a member of the public.',
@@ -46,7 +49,10 @@ export const ENGINES = {
     id: 'gemini',
     name: 'Gemini',
     model: GEMINI_MODEL,
-    note: 'Google Gemini through the API. Needs GEMINI_API_KEY; the free tier is enough for a demo.',
+    note: GEMINI_SEARCH
+      ? 'Google Gemini through the API, searching Google before it answers. Needs GEMINI_API_KEY; the free tier is enough for a demo.'
+      : 'Google Gemini through the API, answering from memory (GEMINI_SEARCH=off). Needs GEMINI_API_KEY.',
+    search: GEMINI_SEARCH,
   },
   claude: {
     id: 'claude',
@@ -115,7 +121,7 @@ async function askClaude({ prompt, system, onText, signal }) {
   const message = await stream.finalMessage();
   const answer = message.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   const status = message.stop_reason === 'refusal' ? 'refused' : message.stop_reason === 'max_tokens' ? 'truncated' : 'complete';
-  return { answer, status, model: message.model };
+  return { answer, status, model: message.model, citations: [] };
 }
 
 // Ollama's /api/chat streams one JSON object per line.
@@ -167,11 +173,14 @@ async function askLocal({ prompt, system, onText, signal }) {
       if (part.done) doneReason = part.done_reason || 'stop';
     }
   }
-  return { answer, status: doneReason === 'length' ? 'truncated' : 'complete', model: OLLAMA_MODEL };
+  return { answer, status: doneReason === 'length' ? 'truncated' : 'complete', model: OLLAMA_MODEL, citations: [] };
 }
 
 // Gemini's streamGenerateContent with alt=sse sends Server-Sent Events: one "data: {json}" line
 // per chunk, each with candidates[0].content.parts[].text. Plain fetch, no SDK to install.
+// With search on, we add the google_search tool: Gemini runs Google searches itself, and the
+// last chunks carry groundingMetadata.groundingChunks[].web = { uri, title } for every page it
+// used. The uri is a Google redirect link; the title is the site's domain (e.g. "smu.tn").
 async function askGemini({ prompt, system, onText, signal }) {
   let res;
   try {
@@ -183,6 +192,7 @@ async function askGemini({ prompt, system, onText, signal }) {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         // No hidden "thinking" tokens: short, direct answers like the other engines.
         generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } },
+        ...(GEMINI_SEARCH ? { tools: [{ google_search: {} }] } : {}),
       }),
       signal,
     });
@@ -196,6 +206,7 @@ async function askGemini({ prompt, system, onText, signal }) {
 
   let answer = '';
   let finish = 'STOP';
+  const citations = new Map(); // uri -> { title, uri }, so a page used twice is listed once
   let buffer = '';
   const decoder = new TextDecoder();
   for await (const chunk of res.body) {
@@ -213,10 +224,13 @@ async function askGemini({ prompt, system, onText, signal }) {
         onText(text);
       }
       if (candidate?.finishReason) finish = candidate.finishReason;
+      for (const c of candidate?.groundingMetadata?.groundingChunks || []) {
+        if (c.web?.uri) citations.set(c.web.uri, { title: String(c.web.title || '').slice(0, 200), uri: c.web.uri.slice(0, 2000) });
+      }
     }
   }
   const status = finish === 'MAX_TOKENS' ? 'truncated' : ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST'].includes(finish) ? 'refused' : 'complete';
-  return { answer, status, model: GEMINI_MODEL };
+  return { answer, status, model: GEMINI_SEARCH ? `${GEMINI_MODEL} · web search` : GEMINI_MODEL, citations: [...citations.values()].slice(0, 20) };
 }
 
 // Loads the local model into memory at startup so the first booth call doesn't wait for it.
@@ -234,14 +248,13 @@ export async function warmUpLocal() {
   }
 }
 
-// onText(chunk) is called for every piece of answer text as it arrives.
-// hint: extra background added to the system prompt (sample office only, see above).
 // Engine id -> the function that asks it.
 const ASK = { local: askLocal, gemini: askGemini, claude: askClaude };
 
 // The one entry point the rest of the server uses: asks the chosen engine with our system prompt
 // (plus the demo hint in the sample office). onText receives each piece of the answer as it
-// streams; the promise resolves with { answer, status, model } (status: complete or truncated).
+// streams; the promise resolves with { answer, status, model, citations } (status: complete,
+// truncated or refused; citations: the pages a searching engine used, [] for the others).
 export function askEngine({ engine, prompt, onText = () => {}, signal, hint }) {
   const system = hint ? `${SYSTEM}\n\n${hint}` : SYSTEM;
   return ASK[engine]({ prompt, system, onText, signal });

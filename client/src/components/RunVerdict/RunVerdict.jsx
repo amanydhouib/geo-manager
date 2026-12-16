@@ -1,6 +1,8 @@
+import RunCitations from '../RunCitations/RunCitations';
 import './RunVerdict.css';
 
-// The result of one call: mentioned or not, position, recommended, and who else was named.
+// The result of one call: mentioned or not, position, recommended, who else was named, and
+// (for an engine that searched the web) the pages it used.
 function RunVerdict({ analysis, run, brandName }) {
   const others = analysis.mentions.filter((m) => m.name !== brandName);
   const tone = analysis.mentioned ? (analysis.position === 1 ? 'win' : 'ok') : 'miss';
@@ -16,6 +18,7 @@ function RunVerdict({ analysis, run, brandName }) {
         <li>{others.length ? `Also named: ${others.map((m) => m.name).join(', ')}` : 'No tracked competitor named'}</li>
         <li className="num">{(run.durationMs / 1000).toFixed(1)} s · {run.model}{run.status !== 'complete' ? ` · ${run.status}` : ''}</li>
       </ul>
+      <RunCitations citations={run.citations} />
     </section>
   );
 }

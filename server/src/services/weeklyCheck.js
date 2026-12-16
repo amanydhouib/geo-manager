@@ -113,6 +113,7 @@ async function runCheck(checkId) {
             position: analysis.position,
             recommended: analysis.recommended,
             mentions: analysis.mentions,
+            citations: result.citations || [],
             durationMs: Date.now() - startedAt,
           });
           done += 1;

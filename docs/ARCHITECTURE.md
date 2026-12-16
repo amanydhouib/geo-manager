@@ -162,10 +162,17 @@ One function, `askEngine({ engine, prompt, onText })`, hides three very differen
 | Engine | How it is called | Streaming format |
 |---|---|---|
 | `local` | Ollama's HTTP API on this computer | one JSON object per line |
-| `gemini` | Google's REST API with `fetch` (no SDK) | Server-Sent Events |
+| `gemini` | Google's REST API with `fetch` (no SDK), **with Google Search** | Server-Sent Events |
 | `claude` | Anthropic's official SDK | SDK stream events |
 
 The **system prompt never names the business**: we measure what the engine says on its own.
+**Web search.** Live assistants often search the web before answering, so Gemini does too: the
+request carries the `google_search` tool, Google runs the searches, and the last chunks of the
+stream list the pages used (`groundingMetadata`). We save them on the run (`Run.citations`), show
+them under the verdict in the booth, and count them on the pegboard (`services/sources.js`) next
+to the sources we read from the answer text. `GEMINI_SEARCH=off` answers from memory only.
+The local model and Claude answer from memory (`citations: []`).
+
 Answers are kept short (a numbered list of 3 to 5 options). Adding an engine = one `ask<Name>()`
 function plus one line in `ENGINES` and `ASK`.
 
@@ -268,6 +275,11 @@ so the same Prisma code runs against a real server by setting one variable.
 
 **How do you know a brand was "recommended"?**
 `mentionService.js`: named inside a numbered or bulleted list item, or in bold. Named only in a sentence = mentioned, not recommended.
+
+**Does the AI search the web?**
+Gemini does: we turn on Google Search grounding (`tools: [{ google_search: {} }]`), so it answers
+like a live assistant and tells us which pages it read. Those pages are saved with the run and
+feed the Sources station. The local model and Claude answer from what they learned in training.
 
 **Why does the website get its text from the API?**
 One place to edit the copy (`server/src/content/siteContent.js`), no rebuild of the website, and

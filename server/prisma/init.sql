@@ -117,6 +117,7 @@ CREATE TABLE "Run" (
     "position" INTEGER,
     "recommended" BOOLEAN NOT NULL,
     "mentions" JSONB NOT NULL,
+    "citations" JSONB NOT NULL DEFAULT '[]',
     "durationMs" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

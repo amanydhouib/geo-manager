@@ -72,6 +72,7 @@ export async function createRun(req, res) {
       position: analysis.position,
       recommended: analysis.recommended,
       mentions: analysis.mentions,
+      citations: result.citations || [],
       durationMs: Date.now() - startedAt,
     });
     send('done', { run, analysis });

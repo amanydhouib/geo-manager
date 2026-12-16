@@ -20,6 +20,7 @@ const UPGRADES = `
 ALTER TABLE "Session" ADD COLUMN IF NOT EXISTS "remember" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "Brand" ADD COLUMN IF NOT EXISTS "sample" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "Run" ADD COLUMN IF NOT EXISTS "source" TEXT NOT NULL DEFAULT 'booth';
+ALTER TABLE "Run" ADD COLUMN IF NOT EXISTS "citations" JSONB NOT NULL DEFAULT '[]';
 UPDATE "Run" SET "source" = 'sample' WHERE "model" = 'sample data' AND "source" = 'booth';
 CREATE TABLE IF NOT EXISTS "Check" (
   "id" TEXT NOT NULL, "brandId" TEXT NOT NULL, "trigger" TEXT NOT NULL,

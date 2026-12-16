@@ -141,7 +141,7 @@ are connected (`server/src/services/engineService.js`), all free or with a free 
 | Engine | Cost | How to turn it on |
 |---|---|---|
 | **Local AI** (Ollama, `qwen3.5:4b`) | Free, runs on this computer | Install Ollama, `ollama pull qwen3.5:4b` |
-| **Gemini** (`gemini-2.5-flash`) | Free tier (about 10 calls a minute) | Get a key at https://aistudio.google.com/apikey, put it in `server/.env` as `GEMINI_API_KEY=` |
+| **Gemini** (`gemini-2.5-flash`) | Free tier (about 10 calls a minute) | Get a key at https://aistudio.google.com/apikey, put it in `server/.env` as `GEMINI_API_KEY=`. It **searches Google** before answering and shows the pages it used; `GEMINI_SEARCH=off` turns that off |
 | **Claude** | Paid per call | `ANTHROPIC_API_KEY=` in `server/.env` |
 
 ChatGPT and Perplexity need paid keys; Google AI Overviews and Copilot have no public API.

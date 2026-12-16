@@ -143,6 +143,7 @@ model Run {
   position    Int? // 1 = first tracked brand named; null when not mentioned
   recommended Boolean
   mentions    Json // [{ brandId, name, position }]
+  citations   Json     @default("[]") // pages a searching engine used: [{ title, uri }] (Gemini with Google Search)
   durationMs  Int
   createdAt   DateTime @default(now())
   brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
